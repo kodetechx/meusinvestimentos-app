@@ -1,3 +1,5 @@
+import java.util.Properties
+
 import groovy.json.JsonSlurper
 
 plugins {
@@ -45,6 +47,14 @@ androidComponents {
     onVariants { v -> v.sources.kotlin?.addGeneratedSourceDirectory(generateTokens, GenerateTokens::outputDir) }
 }
 
+// Release signing: local.properties (git-ignored) may point to a properties file kept outside the repository with
+// storeFile, storePassword, keyAlias and keyPassword. Without it (e.g. in CI) the release APK is built unsigned.
+val signing = Properties().also { p ->
+    val local = rootProject.file("local.properties")
+    if (local.exists()) local.inputStream().use { p.load(it) }
+    p.getProperty("release.signing")?.let(::file)?.takeIf { it.exists() }?.inputStream()?.use { p.load(it) }
+}
+
 android {
     // PropertyEscape only ever fires on the git-ignored local.properties, which CI does not have
     lint { checkDependencies = true; disable += "PropertyEscape" }
@@ -59,8 +69,17 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        if (signing.getProperty("storeFile") != null) create("release") {
+            storeFile = file(signing.getProperty("storeFile"))
+            storePassword = signing.getProperty("storePassword")
+            keyAlias = signing.getProperty("keyAlias")
+            keyPassword = signing.getProperty("keyPassword")
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }

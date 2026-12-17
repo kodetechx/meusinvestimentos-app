@@ -30,5 +30,6 @@ Baixe o APK em [Releases](../../releases) e abra no celular (Android 8 ou mais n
 - Módulos: `:domain` (regras e cálculos, só `BigDecimal`), `:data` (Room + SQLCipher, cotações), `:app` (Jetpack Compose).
 - `./gradlew test` roda todos os testes, incluindo as capturas de tela (Roborazzi) em `app/src/test/screenshots`. Para regravar: `./gradlew :app:recordRoborazziDebug`.
 - `./gradlew :app:lintDebug` roda o lint do Android. O CI (`.github/workflows/ci.yml`) roda build, testes e lint.
+- Nova versão: depois de mudar `versionName`, regrave as capturas (a tela de Ajustes mostra a versão) e rode `./gradlew test` antes do commit.
 - Release assinado: em `local.properties`, `release.signing=<caminho de um arquivo fora do repositório>` com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Sem isso, `assembleRelease` gera o APK sem assinatura.
 - Especificação: [MeusInvestimentos_Android_Specification_v1.0.md](MeusInvestimentos_Android_Specification_v1.0.md). Aceite de cada fase em `docs/acceptance/`.

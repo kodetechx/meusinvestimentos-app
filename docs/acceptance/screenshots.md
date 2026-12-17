@@ -67,3 +67,13 @@ O portfólio é o seed `dev` da §14.3 (`app/src/debug/.../dev/DemoSeed.kt`: 18 
   - Textos sem uso apagados; licenças da fonte e dos ícones mantidas no app.
 - O lint não verifica o módulo `:domain` (JVM puro, sem minSdk). Um teste (`AndroidApiTest`) barra as chamadas conhecidas que faltam no Android 8.
 - Pendente do dono: rodar o app num Android 8 (API 26) real ou emulador; ao fazer o primeiro commit, marcar `gradlew` como executável (`git update-index --chmod=+x gradlew`); as capturas foram gravadas no Windows e podem diferir por pouco no Linux do CI.
+
+## Correções da auditoria (17/12/2026)
+1. Backup que esta versão não sabe ler (classe ou tipo desconhecido, compra sem quantidade) é recusado antes de apagar qualquer dado, em vez de restaurado e travar o app.
+2. INV-BR-15: resgate maior que o valor estimado na data é recusado com o valor disponível (CDB, Tesouro, poupança, fundos, "Outro").
+3. Valorização com anos de aportes: soma de dias úteis e fator do CDI/Selic com totais acumulados; resultado idêntico até 10 casas decimais, resumo ~40× e gráfico "Tudo" ~260× mais rápidos (medido: 5 anos de aportes mensais em 3 CDBs).
+4. Atualização diária: um erro inesperado conta como tentativa e não interrompe mais o agendamento.
+5. "Resultado %" da Carteira dividido por investido + custo baixado em vendas (INV-BR-21), decisão do dono; especificação §10.8 atualizada. Capturas `P6_carteira_*` e `P10_erro_*` regravadas: +14,85% → +14,81%.
+6. INV-T-05-01 no aparelho: `data/src/androidTest/.../EncryptionDeviceTest.kt` (`./gradlew :data:connectedDebugAndroidTest`, precisa de emulador; não roda no CI). Verificado que falha se a criptografia for retirada.
+7. Toque duplo em "Salvar" não grava o lançamento duas vezes.
+8. Comentários de pendências já resolvidas atualizados.

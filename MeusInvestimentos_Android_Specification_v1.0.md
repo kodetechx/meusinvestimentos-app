@@ -558,7 +558,7 @@ These rules come from the source draft and the web panel, unchanged.
 |---|---|
 | Patrimônio hoje | Sum of current values |
 | Investido | Sum of costs |
-| Resultado | Sum of results; % = resultado ÷ investido |
+| Resultado | Sum of results; % = resultado ÷ (investido + custo baixado em vendas), the portfolio form of `INV-BR-21` (owner decision 17/12/2026) |
 | Rendeu no mês | `INV-BR-35`, current month |
 | Proventos | This month and last 12 months |
 | Bolsa no último pregão | Sum of session changes in R$; % = variação ÷ (valor da renda variável − variação) |

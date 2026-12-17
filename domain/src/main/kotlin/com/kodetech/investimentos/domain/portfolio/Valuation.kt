@@ -84,7 +84,12 @@ class Valuator(private val cal: BusinessCalendar, private val md: MarketData) {
 
     private fun pct(taxa: BigDecimal?) = (taxa ?: BigDecimal.ZERO).divide(HUNDRED, MC)
 
-    fun curve(a: Asset): Curve = when (a.method) {
+    /** One curve per asset, so its running totals are reused by every lot, date and screen. */
+    private val curves = java.util.concurrent.ConcurrentHashMap<Asset, Curve>()
+
+    fun curve(a: Asset): Curve = curves.computeIfAbsent(a, ::newCurve)
+
+    private fun newCurve(a: Asset): Curve = when (a.method) {
         ValuationMethod.SAVINGS_RULE -> PoupancaCurve(md.poupanca)
         ValuationMethod.MANUAL -> FLAT_CURVE
         else -> when (a.indexador) {
@@ -224,9 +229,12 @@ fun summarize(
         .map { (c, vs) -> c to vs.fold(BigDecimal.ZERO) { a, v -> a + v.valor }.divide(patrimonio, MC).multiply(HUNDRED) }
         .sortedByDescending { it.second }
     val riResultado = valuations.filter { it.isVariableIncome }.fold(BigDecimal.ZERO) { a, v -> a + v.resultado }
+    // INV-BR-21 for the whole portfolio: the result includes closed and partly sold positions, so their written-off
+    // cost belongs in the base too (otherwise R$ 2.000 earned on a sale over a R$ 1.000 CDB reads as +200%)
+    val base0 = investido + valuations.fold(BigDecimal.ZERO) { acc, v -> acc + v.custoBaixado }
     return PortfolioSummary(
         patrimonio, investido, resultado,
-        if (investido.signum() == 0) null else resultado.divide(investido, MC).multiply(HUNDRED),
+        if (base0.signum() == 0) null else resultado.divide(base0, MC).multiply(HUNDRED),
         rendeu, if (base.signum() == 0) null else rendeu.divide(base, MC).multiply(HUNDRED),
         provMes, prov12, bolsaValor, bolsaPct, sessions.maxOfOrNull { it.date }, alocacao,
         bolsaNegativa = riResultado.signum() < 0,

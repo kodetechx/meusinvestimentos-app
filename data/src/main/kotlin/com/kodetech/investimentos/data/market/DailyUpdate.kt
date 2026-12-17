@@ -121,7 +121,8 @@ class DailyUpdate(
         if (before.done && !(missingData && before.attempts < MarketSchedule.MAX_ATTEMPTS)) return before
         val requestsBefore = requests
         // INV-R6: errors are reduced to a status; nothing about the user's holdings is logged
-        val status = try { block() } catch (_: IOException) { FetchStatus.ERROR } catch (_: InvalidSourceData) { FetchStatus.ERROR }
+        // any failure (network, unexpected answer, parser) counts as an attempt, so the limit still applies
+        val status = try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { FetchStatus.ERROR }
         // a day without session that needed no download costs no attempt
         val attempts = if (status == FetchStatus.NO_SESSION && requests == requestsBefore) before.attempts else before.attempts + 1
         dao.upsertLog(DailyFetchLogEntity(src.name, ref, status.name, attempts, clock.instant()))

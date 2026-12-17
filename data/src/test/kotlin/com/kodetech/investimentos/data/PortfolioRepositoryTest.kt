@@ -4,6 +4,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.kodetech.investimentos.data.db.AppDatabase
 import com.kodetech.investimentos.domain.assets.Asset
 import com.kodetech.investimentos.domain.assets.AssetClass
+import com.kodetech.investimentos.domain.assets.Indexador
 import com.kodetech.investimentos.domain.entries.Entry
 import com.kodetech.investimentos.domain.entries.EntryError
 import com.kodetech.investimentos.domain.entries.EntryType
@@ -50,6 +51,20 @@ class PortfolioRepositoryTest {
         repo.save(knri, e("buy", 1, EntryType.COMPRA, "10", "1500"))
         val r = repo.save(knri, e("sell", 5, EntryType.VENDA, "12", "1800"))
         assertEquals(EntryError.Oversold(BigDecimal("10"), LocalDate.of(2026, 12, 5)), r.error)
+    }
+
+    @Test fun `INV-T-15-01 a withdrawal larger than the estimated value is refused`() = runBlocking {
+        val cdb = Asset("c1", AssetClass.CDB_LC, "CDB Exemplo", "CDBEX", Indexador.CDI, BigDecimal("110"))
+        fun flow(id: String, day: Int, tipo: EntryType, valor: String) = Entry(id, "c1", LocalDate.of(2026, 12, day), tipo, BigDecimal(valor))
+        assertNull(repo.save(cdb, flow("apl", 1, EntryType.APLICACAO, "1000")).error)
+        // no CDI stored yet: the estimate is the applied amount
+        val r = repo.save(cdb, flow("res", 10, EntryType.RESGATE, "10000"))
+        assertEquals(EntryError.OverWithdrawn(BigDecimal("1000.00"), LocalDate.of(2026, 12, 10)), r.error)
+        assertEquals(1, repo.entries.first().size)
+        assertNull(repo.save(cdb, flow("res", 10, EntryType.RESGATE, "400")).error)
+        // editing it upwards is checked again, against the value without itself
+        assertIs<EntryError.OverWithdrawn>(repo.save(cdb, flow("res", 10, EntryType.RESGATE, "1000.01")).error)
+        Unit
     }
 
     @Test fun `INV-T-17-01 undo restores the entry, its id and totals`() = runBlocking {

@@ -10,7 +10,9 @@ import com.kodetech.investimentos.domain.assets.Cupom
 import com.kodetech.investimentos.domain.assets.IncomeProfile
 import com.kodetech.investimentos.domain.assets.Indexador
 import com.kodetech.investimentos.domain.assets.ValuationMethod
+import com.kodetech.investimentos.domain.calendar.BusinessCalendar
 import com.kodetech.investimentos.domain.calendar.today
+import com.kodetech.investimentos.domain.portfolio.Valuator
 import com.kodetech.investimentos.domain.entries.Entry
 import com.kodetech.investimentos.domain.entries.EntryError
 import com.kodetech.investimentos.domain.entries.EntryType
@@ -38,7 +40,8 @@ class PortfolioRepository(private val db: AppDatabase, private val clock: Clock)
 
     /**
      * Saves [entry] for [asset] (created if new, matched by class + code). INV-BR-14 and INV-BR-15.
-     * shortcut: "withdrawal larger than the estimated value" (INV-BR-15) needs market data; added in P4.
+     * shortcut: a withdrawal is checked against the value on its own date only; editing an earlier application
+     * so that a later withdrawal exceeds the value is not refused (the share timeline is). Extend if users hit it.
      */
     suspend fun save(asset: Asset, entry: Entry): SaveResult = db.withTransaction {
         validateEntry(entry, today(clock))?.let { return@withTransaction SaveResult(it) }
@@ -52,6 +55,13 @@ class PortfolioRepository(private val db: AppDatabase, private val clock: Clock)
         if (stored.method == ValuationMethod.MARKET_QUOTE) {
             val timeline = db.entries().forAsset(stored.id).map { it.toDomain() }.filter { it.id != e.id } + e
             checkTimeline(timeline, e)?.let { return@withTransaction SaveResult(it) }
+        }
+        // INV-BR-15: a withdrawal may not exceed the estimated value on its date (otherwise the excess shows as profit)
+        if (e.tipo == EntryType.RESGATE && stored.method != ValuationMethod.MARKET_QUOTE) {
+            val prior = db.entries().forAsset(stored.id).map { it.toDomain() }.filter { it.id != e.id && !it.data.isAfter(e.data) }
+            val available = Valuator(BusinessCalendar(), MarketRepository(db).current()).value(stored, prior, e.data).valor
+                .setScale(2, java.math.RoundingMode.HALF_EVEN)
+            if (e.valor > available) return@withTransaction SaveResult(EntryError.OverWithdrawn(available, e.data))
         }
         // an edit that moves the entry to another asset must not break a sale of the old one
         val before = db.entries().byId(e.id)?.toDomain()

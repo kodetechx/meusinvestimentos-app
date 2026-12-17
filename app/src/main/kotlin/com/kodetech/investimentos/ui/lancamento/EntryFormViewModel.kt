@@ -65,6 +65,8 @@ class EntryFormViewModel(private val app: InvestimentosApp) : ViewModel() {
     }
 
     fun save(onSaved: () -> Unit) {
+        // a second tap before the button greys out must not store the entry twice
+        if (saving) return
         val f = form ?: return
         when (val r = f.build { UUID.randomUUID().toString() }) {
             is BuildResult.Invalid -> problems = r.problems

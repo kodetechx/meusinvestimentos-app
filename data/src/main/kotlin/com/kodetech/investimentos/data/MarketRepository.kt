@@ -1,5 +1,8 @@
 package com.kodetech.investimentos.data
 
+import com.kodetech.investimentos.data.db.FundQuotaEntity
+import com.kodetech.investimentos.data.db.IndicatorHistoryEntity
+import com.kodetech.investimentos.data.db.PriceHistoryEntity
 import com.kodetech.investimentos.data.db.AppDatabase
 import com.kodetech.investimentos.data.market.Indicator
 import com.kodetech.investimentos.domain.portfolio.MarketData
@@ -11,9 +14,14 @@ import kotlinx.coroutines.flow.combine
 class MarketRepository(db: AppDatabase) {
     private val dao = db.market()
 
-    val marketData: Flow<MarketData> = combine(dao.observePrices(), dao.observeIndicators(), dao.observeQuotas()) { prices, indicators, quotas ->
+    val marketData: Flow<MarketData> = combine(dao.observePrices(), dao.observeIndicators(), dao.observeQuotas(), ::marketData)
+
+    /** The same data read once (safe inside a transaction, where an observed flow is not). */
+    suspend fun current(): MarketData = marketData(dao.allPrices(), dao.allIndicators(), dao.allQuotas())
+
+    private fun marketData(prices: List<PriceHistoryEntity>, indicators: List<IndicatorHistoryEntity>, quotas: List<FundQuotaEntity>): MarketData {
         val ind = indicators.groupBy { it.code }.mapValues { (_, l) -> DatedSeries(l.associate { it.refDate to it.value }) }
-        MarketData(
+        return MarketData(
             closes = prices.groupBy { it.symbol }.mapValues { (_, l) -> DatedSeries(l.associate { it.date to it.close }) },
             cdi = ind[Indicator.CDI_D.code] ?: MarketData.EMPTY,
             selic = ind[Indicator.SELIC_D.code] ?: MarketData.EMPTY,

@@ -40,17 +40,23 @@ class BusinessCalendar(private val overrides: Map<LocalDate, Boolean> = emptyMap
     fun isB3Session(d: LocalDate) =
         isBusinessDay(d) && !(d.month == Month.DECEMBER && (d.dayOfMonth == 24 || d.dayOfMonth == 31))
 
-    /** Business days after [start] up to and including [end] (0 if end ≤ start). */
-    fun businessDaysBetween(start: LocalDate, end: LocalDate): Int {
-        var n = 0
-        var d = start.plusDays(1)
-        while (!d.isAfter(end)) { if (isBusinessDay(d)) n++; d = d.plusDays(1) }
-        return n
+    /** [i] = business days among the first i days of the year; valuations ask this for every lot and date. */
+    private val upToDay = ConcurrentHashMap<Int, IntArray>()
+
+    private fun upTo(year: Int): IntArray = upToDay.getOrPut(year) {
+        val first = LocalDate.of(year, 1, 1)
+        val n = IntArray(first.lengthOfYear() + 1)
+        for (i in 1 until n.size) n[i] = n[i - 1] + if (isBusinessDay(first.plusDays(i - 1L))) 1 else 0
+        n
     }
 
-    /** Business days d with from ≤ d < to, in order (accrual days of INV-BR-25). */
-    fun accrualDays(from: LocalDate, to: LocalDate): Sequence<LocalDate> =
-        generateSequence(from) { it.plusDays(1) }.takeWhile { it.isBefore(to) }.filter(::isBusinessDay)
+    /** Business days after [start] up to and including [end] (0 if end ≤ start). */
+    fun businessDaysBetween(start: LocalDate, end: LocalDate): Int {
+        if (!end.isAfter(start)) return 0
+        var n = upTo(end.year)[end.dayOfYear] - upTo(start.year)[start.dayOfYear]
+        for (y in start.year until end.year) n += upTo(y).last()
+        return n
+    }
 
     /** Last B3 session on or before [d]. */
     fun lastSessionOnOrBefore(d: LocalDate): LocalDate {

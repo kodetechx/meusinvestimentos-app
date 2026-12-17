@@ -11,6 +11,8 @@ sealed interface EntryError {
     data class Oversold(val available: BigDecimal, val date: LocalDate) : EntryError
     /** An edit or delete would make a later sale invalid; names that sale. */
     data class BreaksLaterSale(val sale: Entry, val available: BigDecimal) : EntryError
+    /** INV-BR-15: a withdrawal larger than the estimated value on its date; [available] in R$. */
+    data class OverWithdrawn(val available: BigDecimal, val date: LocalDate) : EntryError
 }
 
 /** INV-BR-14 for a single entry. */

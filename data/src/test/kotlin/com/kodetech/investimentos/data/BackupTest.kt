@@ -93,6 +93,18 @@ class BackupTest {
         assertEquals(before, dbB.entries().all())
     }
 
+    @Test fun `INV-T-52-01 a backup this version cannot read is refused, not restored and crashing later`() = runBlocking {
+        seed(dbA)
+        val json = BackupCodec.toJson(BackupRepository(dbA).snapshot(Settings(), clock.instant()))
+        assertTrue("\"classe\":\"FII\"" in json && "\"quantidade\":\"10\"" in json, "fixture changed: update the replacements below")
+        // a newer app's asset class, and a purchase without its quantity
+        for (bad in listOf(json.replace("\"classe\":\"FII\"", "\"classe\":\"CLASSE_NOVA\""), json.replace("\"quantidade\":\"10\"", "\"quantidade\":null"))) {
+            assertEquals(RestoreError.Invalid, assertFailsWith<BackupException> { BackupCodec.fromJson(bad) }.error)
+        }
+        BackupCodec.fromJson(json) // the untouched file still restores
+        Unit
+    }
+
     @Test fun `passphrase shorter than 8 is refused and the real iteration count is the default`() {
         assertFailsWith<IllegalArgumentException> { BackupCodec.encrypt("{}", "1234567".toCharArray(), iterations) }
         assertTrue(BackupCodec.ITERATIONS >= 600_000)

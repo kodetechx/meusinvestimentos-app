@@ -129,6 +129,7 @@
     <string name="erro_data_futura">A data não pode ser futura</string>
     <string name="erro_cnpj">CNPJ inválido</string>
     <string name="erro_vendido">Você tem %1$s %2$s de %3$s em %4$s</string>
+    <string name="erro_resgate_maior">O resgate é maior que o valor estimado de %1$s em %2$s (%3$s). Se o saldo real for maior, ajuste o saldo antes.</string>
     <string name="erro_quebra_venda">Não é possível: a venda de %1$s em %2$s ficaria sem saldo (restariam %3$s).</string>
     <string name="unidades_cotas">cotas</string>
     <string name="unidades_acoes">ações</string>

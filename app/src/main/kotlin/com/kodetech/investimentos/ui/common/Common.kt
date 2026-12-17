@@ -126,4 +126,5 @@ fun EntryError.message(assetName: String, unitsRes: Int): String = when (this) {
     is EntryError.BreaksLaterSale -> stringResource(
         R.string.erro_quebra_venda, assetName, sale.data.br(), com.kodetech.investimentos.domain.money.formatQuantity(available),
     )
+    is EntryError.OverWithdrawn -> stringResource(R.string.erro_resgate_maior, assetName, date.br(), brl(available))
 }

@@ -50,6 +50,8 @@ private val BR = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
 class DailyUpdateTest {
     private val db = AppDatabase.inMemory(ApplicationProvider.getApplicationContext())
     private val paths = mutableListOf<String>()
+    /** Replaces the Mercado Bitcoin answer (a 200 with an unexpected body). */
+    @Volatile private var mbBody: String? = null
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -65,6 +67,7 @@ class DailyUpdateTest {
                         MockResponse().setResponseCode(404).setBody("""{"erro":{"statusCode":404,"detail":"br.gov.bcb.pec.sgs.comum.excecoes.SGSNegocioException: Value(s) not found"}}""")
                     p.startsWith("/bcb/bcdata.sgs.") -> file("sgs" + p.removePrefix("/bcb/bcdata.sgs.").substringBefore('/') + ".json")
                     p == "/cvm/inf_diario_fi_202612.zip" -> file("inf_diario_fi_202612_trimmed.zip")
+                    p == "/mb/tickers" && mbBody != null -> MockResponse().setBody(mbBody!!)
                     p == "/mb/tickers" -> file("mb_tickers.json")
                     else -> MockResponse().setResponseCode(404)
                 }
@@ -229,5 +232,13 @@ class DailyUpdateTest {
         update.run()
         assertEquals(listOf("/mb/tickers"), paths)
         assertEquals("BTC-BRL", server.takeRequest().requestUrl!!.queryParameter("symbols"))
+    }
+
+    @Test fun `an unexpected answer counts as a failed attempt instead of ending the update`() = runBlocking {
+        hold(Asset("b", AssetClass.CRIPTO, "BTC", "BTC"), buy("2026-12-01", "0.01"))
+        mbBody = """{"message":"temporarily unavailable"}"""
+        val r = update.run()
+        assertEquals(FetchStatus.ERROR, r.sources.getValue(Source.MB).status)
+        assertEquals(1, r.sources.getValue(Source.MB).attempts)
     }
 }

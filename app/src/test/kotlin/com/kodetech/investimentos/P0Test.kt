@@ -27,7 +27,7 @@ class P0Test {
         val rules = File("src/main/res/xml/data_extraction_rules.xml").readText()
         assertEquals(10, Regex("<exclude ").findAll(rules).count())
         assertTrue("cleartextTrafficPermitted=\"false\"" in File("src/main/res/xml/network_security_config.xml").readText())
-        // shortcut: "plain SQLite cannot open the copied DB file" needs a device (SQLCipher is native); runs in androidTest at P2.
+        // the encryption half needs a device (SQLCipher is native): data/src/androidTest/.../EncryptionDeviceTest.kt
     }
 
     // INV-T-54-01 moved to P9PrivacyTest: it checks the merged manifest, after library permissions are removed

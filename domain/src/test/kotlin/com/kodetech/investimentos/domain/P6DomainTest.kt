@@ -55,4 +55,22 @@ class P6DomainTest {
         assertMoney("45.00", nov.total)
         assertMoney("0.00", r.last().total)
     }
+
+    @Test fun `INV-BR-21 portfolio result percent counts the cost of what was sold`() {
+        val stock = Asset("s", AssetClass.ACOES, "PETR4", "PETR4")
+        val cdb = Asset("c", AssetClass.CDB_LC, "CDB", "CDB1", com.kodetech.investimentos.domain.assets.Indexador.PRE, bd("0"))
+        val byAsset = mapOf(
+            "s" to listOf(entry("02/12/2026", EntryType.COMPRA, "10000", "10", "1000") { copy(assetId = "s") },
+                entry("09/12/2026", EntryType.VENDA, "12000", "10", "1200") { copy(assetId = "s") }),
+            "c" to listOf(entry("10/12/2026", EntryType.APLICACAO, "1000") { copy(assetId = "c") }),
+        )
+        val today = d("16/12/2026")
+        val v = Valuator(BusinessCalendar(), MarketData())
+        val vals = listOf(stock, cdb).map { v.value(it, byAsset.getValue(it.id), today) }
+        val s = com.kodetech.investimentos.domain.portfolio.summarize(vals, byAsset, v, today)
+        assertMoney("1000.00", s.investido)
+        assertMoney("2000.00", s.resultado)
+        // 2.000 ÷ (1.000 held + 10.000 written off by the sale), not 2.000 ÷ 1.000 = 200%
+        assertMoney("18.18", s.resultadoPct!!)
+    }
 }

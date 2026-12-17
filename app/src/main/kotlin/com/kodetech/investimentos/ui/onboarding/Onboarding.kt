@@ -52,7 +52,6 @@ fun Onboarding(lockAvailable: Boolean, onFinish: (lockOn: Boolean, start: StartA
                 0 -> {
                     Title(R.string.onb1_titulo)
                     Text(stringResource(R.string.onb1_texto), style = MaterialTheme.typography.bodyLarge)
-                    // shortcut: the privacy-notice link arrives with the notice itself in P9 (INV-BR-56)
                     Button(onClick = { step = 1 }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.continuar)) }
                 }
                 1 -> {

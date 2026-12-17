@@ -9,6 +9,11 @@ import com.kodetech.investimentos.data.db.EntryEntity
 import com.kodetech.investimentos.data.db.FundQuotaEntity
 import com.kodetech.investimentos.data.db.IndicatorHistoryEntity
 import com.kodetech.investimentos.data.db.PriceHistoryEntity
+import com.kodetech.investimentos.data.toDomain
+import com.kodetech.investimentos.domain.entries.Entry
+import com.kodetech.investimentos.domain.entries.EntryType
+import com.kodetech.investimentos.domain.entries.EventKind
+import com.kodetech.investimentos.domain.entries.validateEntry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -175,6 +180,17 @@ object BackupCodec {
         })
     }.toString()
 
+    /** The fields the screens and the valuation need for each type. */
+    private fun complete(e: Entry): Boolean = when (e.tipo) {
+        EntryType.COMPRA, EntryType.VENDA -> e.quantidade != null && e.preco != null
+        EntryType.EVENTO -> when (e.subtipoEvento) {
+            null -> false
+            EventKind.BONIFICACAO -> e.quantidade != null
+            else -> e.fator != null
+        }
+        else -> true
+    }
+
     /** Parses and validates every record (INV-BR-52); throws [BackupException] with [RestoreError.Invalid]. */
     fun fromJson(json: String): BackupContent = try {
         val o = Json.parseToJsonElement(json).jsonObject
@@ -205,6 +221,10 @@ object BackupCodec {
         // referential integrity: every entry belongs to an asset in the file
         val ids = assets.map { it.id }.toSet()
         if (entries.any { it.assetId !in ids } || ids.size != assets.size) throw BackupException(RestoreError.Invalid)
+        // every record must also be readable by this version: an unknown class or type (a newer app's backup) would
+        // otherwise be restored and then crash every screen, after the old data was already replaced
+        assets.forEach { it.toDomain() }
+        entries.map { it.toDomain() }.forEach { e -> if (!complete(e) || validateEntry(e, LocalDate.MAX) != null) throw BackupException(RestoreError.Invalid) }
         BackupContent(Instant.ofEpochMilli(o.getValue("createdAt").jsonPrimitive.long), assets, entries, prices, indicators, quotas, settings)
     } catch (e: BackupException) {
         throw e

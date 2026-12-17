@@ -28,17 +28,42 @@ class PosFixadoCurve(
     private val spreadDaily = if (spreadAa.signum() == 0) BigDecimal.ONE
     else BigMath.pow(BigDecimal.ONE + spreadAa, BigDecimal.ONE.divide(B252, MC))
 
+    // Accrual days (INV-BR-25) are the business days d with from ≤ d < to.
+    // Running totals over the accrual days from [origin]: a lot's growth is product(to) ÷ product(from), instead of
+    // multiplying every daily rate again for each lot and each date (charts value every lot at up to 60 dates).
+    private var origin: LocalDate? = null
+    private var next: LocalDate? = null
+    private val days = ArrayList<LocalDate>()
+    private val product = arrayListOf(BigDecimal.ONE)
+    private val estimated = arrayListOf(0)
+    private val missing = arrayListOf(0)
+
+    @Synchronized
     override fun factor(from: LocalDate, to: LocalDate): Factor? {
-        var f = BigDecimal.ONE
-        var est = false
-        for (d in cal.accrualDays(from, to)) {
-            val r = dailyRatePct.at(d) ?: return null
-            est = est || r.estimado
-            val daily = BigDecimal.ONE + r.value.divide(HUNDRED, MC).multiply(percentual, MC)
-            f = f.multiply(daily, MC).multiply(spreadDaily, MC)
+        if (origin.let { it == null || from.isBefore(it) }) {
+            origin = from; next = from
+            days.clear(); product.subList(1, product.size).clear(); estimated.subList(1, estimated.size).clear(); missing.subList(1, missing.size).clear()
         }
-        return Factor(f, est)
+        while (next!!.isBefore(to)) {
+            val d = next!!
+            next = d.plusDays(1)
+            if (!cal.isBusinessDay(d)) continue
+            val r = dailyRatePct.at(d)
+            val daily = r?.let { (BigDecimal.ONE + it.value.divide(HUNDRED, MC).multiply(percentual, MC)).multiply(spreadDaily, MC) } ?: BigDecimal.ONE
+            days += d
+            product += product.last().multiply(daily, MC)
+            estimated += estimated.last() + if (r?.estimado == true) 1 else 0
+            missing += missing.last() + if (r == null) 1 else 0
+        }
+        val i = index(from)
+        val j = index(to)
+        if (j <= i) return Factor(BigDecimal.ONE, false)
+        if (missing[j] - missing[i] > 0) return null
+        return Factor(product[j].divide(product[i], MC), estimated[j] - estimated[i] > 0)
     }
+
+    /** Position of the first accrual day on or after [d]. */
+    private fun index(d: LocalDate): Int = days.binarySearch(d).let { if (it >= 0) it else -it - 1 }
 }
 
 /** INV-BR-26. [taxaAa] as a fraction (0.125 for 12,5% a.a.). */

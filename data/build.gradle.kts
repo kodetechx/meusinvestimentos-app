@@ -6,7 +6,10 @@ plugins {
 android {
     namespace = "com.kodetech.investimentos.data"
     compileSdk = 37
-    defaultConfig { minSdk = 26 }
+    defaultConfig {
+        minSdk = 26
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -28,6 +31,10 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.serialization.json)
     testImplementation(libs.junit4)
+    // INV-T-05-01: SQLCipher is native code, so the encryption itself is checked on a device or emulator
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(kotlin("test-junit"))
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.robolectric)

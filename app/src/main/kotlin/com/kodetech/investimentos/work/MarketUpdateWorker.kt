@@ -22,7 +22,12 @@ import java.time.ZonedDateTime
 class MarketUpdateWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val app = applicationContext as InvestimentosApp
-        val report = app.updateMarket()
+        // an unexpected error must not end the daily chain: the next run is scheduled anyway
+        val report = try { app.updateMarket() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) {
+            app.errorLog.record("atualizacao", e)
+            schedule(applicationContext, app.clock)
+            return Result.success()
+        }
         if (report.sources.isNotEmpty()) schedule(applicationContext, app.clock)
         return Result.success()
     }

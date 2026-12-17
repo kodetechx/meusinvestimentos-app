@@ -1,0 +1,8 @@
+# gradlew runs on Linux CI and must keep LF; the Windows script keeps CRLF
+gradlew text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.zip binary
+*.ZIP binary
+*.ttf binary
+*.jar binary

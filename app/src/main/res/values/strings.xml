@@ -1,0 +1,445 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Meus Investimentos</string>
+
+    <!-- Tabs, shell -->
+    <string name="tab_carteira">Carteira</string>
+    <string name="tab_ativos">Ativos</string>
+    <string name="tab_rendimentos">Rendimentos</string>
+    <string name="tab_historico">Histórico</string>
+    <string name="tab_cotacoes">Cotações</string>
+    <string name="novo_lancamento">Novo lançamento</string>
+    <string name="editar_lancamento">Editar lançamento</string>
+    <string name="ajustes">Ajustes</string>
+    <string name="voltar">Voltar</string>
+    <string name="vazio_titulo">Nenhum investimento ainda</string>
+    <string name="vazio_texto">Registre o primeiro para ver quanto você tem e quanto rendeu. Seus dados ficam só no seu celular.</string>
+    <string name="em_breve">Disponível em breve</string>
+
+    <!-- Onboarding (§10.2) -->
+    <string name="onb1_titulo">Seus dados ficam só no seu celular</string>
+    <string name="onb1_texto">O Meus Investimentos registra o que você investiu e calcula quanto vale hoje e quanto rendeu no mês.\n\nNão acessa seu banco nem sua corretora, não tem conta nem cadastro e não faz recomendações.\n\nOs valores são atualizados uma vez por dia, depois do fechamento da bolsa, com dados oficiais da B3 e do Banco Central.</string>
+    <string name="onb2_titulo">Proteção</string>
+    <string name="onb2_switch">Usar biometria ou PIN do celular para abrir o app</string>
+    <string name="onb2_sem_bloqueio">Para usar esta proteção, defina antes um bloqueio de tela (PIN, padrão, senha ou biometria) nas configurações do Android.</string>
+    <string name="onb3_titulo">Primeiro investimento</string>
+    <string name="onb3_registrar">Registrar meu primeiro investimento</string>
+    <string name="onb3_importar">Importar do painel web</string>
+    <string name="onb3_restaurar">Restaurar backup</string>
+    <string name="onb3_depois">Agora não</string>
+    <string name="continuar">Continuar</string>
+    <string name="pular">Pular</string>
+
+    <!-- Lock (INV-BR-12) -->
+    <string name="desbloquear">Desbloquear</string>
+    <string name="bloqueio_titulo">Desbloquear Meus Investimentos</string>
+    <string name="bloqueio_indisponivel">O bloqueio de tela do Android foi removido. Defina um novo bloqueio para proteger o app.</string>
+
+    <!-- Classes (§9.1) -->
+    <string name="classe_acoes">Ações</string>
+    <string name="classe_fii">FII</string>
+    <string name="classe_etf">ETF</string>
+    <string name="classe_bdr">BDR</string>
+    <string name="classe_tesouro">Tesouro Direto</string>
+    <string name="classe_cdb_lc">CDB / LC</string>
+    <string name="classe_lci_lca">LCI / LCA</string>
+    <string name="classe_debentures">Debêntures / CRI / CRA</string>
+    <string name="classe_poupanca">Poupança</string>
+    <string name="classe_fundo">Fundo de investimento</string>
+    <string name="classe_cripto">Cripto</string>
+    <string name="classe_outro">Outro</string>
+    <string name="escolha_classe">Que tipo de investimento?</string>
+
+    <!-- Income profiles (§9.2) -->
+    <string name="perfil_paga_todo_mes">Paga todo mês</string>
+    <string name="perfil_rende_aniversario">Rende todo mês, no aniversário</string>
+    <string name="perfil_rende_todo_dia">Rende todo dia útil</string>
+    <string name="perfil_paga_6_meses">Paga juros a cada 6 meses</string>
+    <string name="perfil_paga_as_vezes">Paga às vezes</string>
+    <string name="perfil_so_preco">Só varia de preço</string>
+    <string name="perfil_definido_por_voce">%1$s · definido por você</string>
+
+    <!-- Entry types -->
+    <string name="tipo_compra">Compra</string>
+    <string name="tipo_venda">Venda</string>
+    <string name="tipo_aplicacao">Aplicação</string>
+    <string name="tipo_resgate">Resgate</string>
+    <string name="tipo_deposito">Depósito</string>
+    <string name="tipo_retirada">Retirada</string>
+    <string name="tipo_provento">Provento</string>
+    <string name="tipo_ajuste">Ajuste de saldo</string>
+    <string name="tipo_evento">Evento</string>
+    <string name="prov_dividendo">Dividendo</string>
+    <string name="prov_jcp">JCP</string>
+    <string name="prov_rendimento">Rendimento</string>
+    <string name="prov_juros">Juros (cupom)</string>
+    <string name="prov_amortizacao">Amortização</string>
+    <string name="evento_desdobramento">Desdobramento</string>
+    <string name="evento_grupamento">Grupamento</string>
+    <string name="evento_bonificacao">Bonificação</string>
+    <string name="idx_cdi">CDI</string>
+    <string name="idx_selic">Selic</string>
+    <string name="idx_ipca">IPCA +</string>
+    <string name="idx_pre">Prefixado</string>
+
+    <!-- Entry form (§10.3) -->
+    <string name="campo_ticker">Código (ex.: KNRI11)</string>
+    <string name="campo_cripto">Símbolo (ex.: BTC)</string>
+    <string name="campo_nome">Nome</string>
+    <string name="campo_nome_tesouro">Título (ex.: Tesouro IPCA+ 2035)</string>
+    <string name="campo_nome_banco">Banco</string>
+    <string name="campo_nome_fundo">Nome do fundo</string>
+    <string name="campo_cnpj">CNPJ do fundo</string>
+    <string name="campo_emissor">Emissor (opcional)</string>
+    <string name="campo_indexador">Indexador</string>
+    <string name="campo_taxa_cdi">% do CDI (ex.: 110)</string>
+    <string name="campo_taxa_selic" formatted="false">Taxa adicional % a.a. (opcional)</string>
+    <string name="campo_taxa_ipca" formatted="false">Taxa % a.a. além do IPCA</string>
+    <string name="campo_taxa_pre" formatted="false">Taxa % a.a.</string>
+    <string name="campo_vencimento">Vencimento</string>
+    <string name="campo_cupom">Paga juros a cada 6 meses</string>
+    <string name="campo_perfil">Como rende?</string>
+    <string name="campo_data">Data</string>
+    <string name="campo_data_pagamento">Data do pagamento</string>
+    <string name="campo_quantidade">Quantidade</string>
+    <string name="campo_preco">Preço por unidade (R$)</string>
+    <string name="campo_total">Total (R$, opcional)</string>
+    <string name="campo_custos">Taxas e custos (R$, opcional)</string>
+    <string name="campo_valor">Valor (R$)</string>
+    <string name="campo_valor_recebido">Valor recebido (R$)</string>
+    <string name="campo_saldo">Saldo informado pelo banco (R$)</string>
+    <string name="campo_cotas">Cotas (opcional)</string>
+    <string name="campo_tipo_provento">Tipo de provento</string>
+    <string name="campo_tipo_evento">Tipo de evento</string>
+    <string name="campo_de">De</string>
+    <string name="campo_para">Para</string>
+    <string name="campo_qtd_recebida">Quantidade recebida</string>
+    <string name="campo_custo_bonificacao">Custo total das cotas recebidas (R$, opcional)</string>
+    <string name="campo_notas">Observações (opcional)</string>
+    <string name="total_calculado">Total: %1$s</string>
+    <string name="salvar">Salvar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="ok">OK</string>
+    <string name="ativos_existentes">Seus ativos</string>
+
+    <!-- Validation (INV-BR-14/15) -->
+    <string name="erro_obrigatorio">Preencha este campo</string>
+    <string name="erro_numero">Número inválido</string>
+    <string name="erro_positivo">Precisa ser maior que zero</string>
+    <string name="erro_data_futura">A data não pode ser futura</string>
+    <string name="erro_cnpj">CNPJ inválido</string>
+    <string name="erro_vendido">Você tem %1$s %2$s de %3$s em %4$s</string>
+    <string name="erro_quebra_venda">Não é possível: a venda de %1$s em %2$s ficaria sem saldo (restariam %3$s).</string>
+    <string name="unidades_cotas">cotas</string>
+    <string name="unidades_acoes">ações</string>
+    <string name="unidades_unidades">unidades</string>
+
+    <!-- History (§10.11) -->
+    <string name="buscar_ativo">Buscar por ativo</string>
+    <string name="filtro_ativo">Ativo</string>
+    <string name="filtro_classe">Classe</string>
+    <string name="filtro_tipo">Tipo</string>
+    <string name="filtro_mes">Mês</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="historico_vazio_filtro">Nenhum lançamento com esses filtros.</string>
+    <string name="saldo_x">Saldo %1$s</string>
+    <string name="evento_fator">%1$s → %2$s</string>
+    <string name="evento_recebidas">+ %1$s</string>
+    <string name="qtd_x_preco">%1$s × %2$s</string>
+    <string name="excluir">Excluir</string>
+    <string name="excluir_titulo">Excluir lançamento?</string>
+    <string name="excluir_texto">%1$s de %2$s em %3$s.</string>
+    <string name="excluido">Lançamento excluído</string>
+    <string name="desfazer">Desfazer</string>
+
+    <!-- Settings (§11.4) -->
+    <string name="aj_aparencia">Aparência</string>
+    <string name="tema_sistema">Sistema</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_escuro">Escuro</string>
+    <string name="aj_privacidade">Privacidade e segurança</string>
+    <string name="aj_bloqueio">Pedir biometria ou PIN para abrir</string>
+    <string name="aj_rebloqueio">Bloquear de novo depois de</string>
+    <string name="rebloqueio_0">Imediatamente</string>
+    <string name="rebloqueio_1">1 minuto</string>
+    <string name="rebloqueio_5">5 minutos</string>
+    <string name="rebloqueio_15">15 minutos</string>
+    <string name="aj_protecao_tela">Esconder telas em capturas e na lista de apps recentes</string>
+    <string name="aj_exportar">Exportar e backup</string>
+    <string name="aj_importar">Importar do painel web</string>
+    <string name="aj_sobre">Sobre</string>
+    <string name="versao">Versão %1$s</string>
+
+    <!-- P3 Cotações -->
+    <string name="cot_atualizar">Atualizar agora</string>
+    <string name="cot_atualizando">Atualizando…</string>
+    <string name="cot_ja_atualizado">Já atualizado hoje</string>
+    <string name="cot_seus_ativos">Seus ativos</string>
+    <string name="cot_indicadores">Indicadores</string>
+    <string name="cot_fontes">Fontes</string>
+    <string name="cot_sem_cotacao">Sem cotação ainda</string>
+    <string name="cot_desatualizada">Cotação desatualizada</string>
+    <string name="cot_em">em %1$s</string>
+    <string name="cot_vazio">As cotações aparecem aqui depois do seu primeiro lançamento em ações, FIIs, ETFs, BDRs, fundos ou cripto.</string>
+    <string name="ind_cdi">CDI</string>
+    <string name="ind_selic">Selic</string>
+    <string name="ind_ipca">IPCA 12 meses</string>
+    <string name="ind_poupanca">Poupança (mês)</string>
+    <string name="ind_aa">%1$s a.a.</string>
+    <string name="fonte_B3">B3 (fechamento)</string>
+    <string name="fonte_BCB">Banco Central</string>
+    <string name="fonte_CVM">CVM (cotas de fundos)</string>
+    <string name="fonte_MB">Mercado Bitcoin</string>
+    <string name="st_OK">atualizado</string>
+    <string name="st_NO_SESSION">sem pregão</string>
+    <string name="st_NOT_PUBLISHED">arquivo não publicado</string>
+    <string name="st_ERROR">falhou, tentará de novo</string>
+    <string name="cot_aguardando_wifi">Cotas de fundos aguardando Wi‑Fi</string>
+    <string name="aj_atualizacao">Atualização</string>
+    <string name="aj_fundos_dados_moveis">Baixar cotas de fundos nos dados móveis</string>
+    <string name="aj_fundos_dados_moveis_desc">O arquivo da CVM tem de 5 a 11 MB. Desligado, só baixa no Wi‑Fi.</string>
+
+    <!-- P4 Carteira / Ativos / Detalhe -->
+    <string name="cart_headline">Você tem %1$s investidos</string>
+    <string name="cart_rendeu">Rendeu %1$s este mês</string>
+    <string name="cart_abaixo">Está %1$s abaixo do que você aplicou</string>
+    <string name="cart_bolsa_lembrete">A parte em bolsa só vira perda se você vender.</string>
+    <string name="ind_investido">Investido</string>
+    <string name="ind_resultado">Resultado</string>
+    <string name="ind_rendeu_mes">Rendeu no mês</string>
+    <string name="ind_proventos_mes">Proventos no mês</string>
+    <string name="ind_proventos_12m">Proventos em 12 meses</string>
+    <string name="ind_bolsa">Bolsa no último pregão (%1$s)</string>
+    <string name="cart_alocacao">Alocação</string>
+    <string name="estimado_bruto">inclui valores estimados, brutos</string>
+    <string name="estimado">estimado</string>
+    <string name="sem_cotacao">sem cotação</string>
+    <string name="ajustado_em">ajustado em %1$s</string>
+    <string name="ultimo_pregao">Último pregão (%1$s)</string>
+    <string name="vence_em">vence em %1$s</string>
+    <string name="taxa_cdi">%1$s%% do CDI</string>
+    <string name="taxa_selic">Selic + %1$s%%</string>
+    <string name="taxa_selic_pura">Selic</string>
+    <string name="taxa_ipca">IPCA + %1$s%%</string>
+    <string name="taxa_pre">%1$s%% a.a.</string>
+    <string name="ord_valor">Valor</string>
+    <string name="ord_resultado">Resultado</string>
+    <string name="ord_pregao">Último pregão</string>
+    <string name="ord_nome">Nome</string>
+    <string name="todas_classes">Todas</string>
+    <string name="det_movimento">Movimento do preço</string>
+    <string name="det_no_mes">No mês</string>
+    <string name="det_desde_compra">Desde a compra</string>
+    <string name="det_posicao">Posição</string>
+    <string name="det_quantidade">Quantidade</string>
+    <string name="det_preco_medio">Preço médio</string>
+    <string name="det_preco_atual">Cotação</string>
+    <string name="det_custo">Custo</string>
+    <string name="det_proventos">Proventos</string>
+    <string name="det_realizado">Realizado em vendas</string>
+    <string name="det_valor_atual">Valor atual</string>
+    <string name="det_lancamentos">Lançamentos</string>
+    <string name="det_novo_lancamento">+ Lançamento</string>
+    <string name="det_editar_ativo">Editar ativo</string>
+    <string name="det_ajustar_saldo">Ajustar saldo</string>
+    <string name="det_salto">Variação muito grande — houve desdobramento ou grupamento?</string>
+    <string name="det_registrar_evento">Registrar evento</string>
+    <string name="det_tesouro_curva">Valor na curva. O preço para vender antes do vencimento pode ser diferente.</string>
+    <string name="det_manual_antigo">Atualize o valor de %1$s — último em %2$s</string>
+    <string name="det_bruto">Valor estimado, bruto: antes de imposto de renda, IOF e taxas.</string>
+    <string name="det_rende">Rende todo mês? %1$s</string>
+    <string name="det_observado">Observado: %1$s (pagou em %2$d dos últimos 6 meses)</string>
+    <string name="det_sem_rend_fii">Sem rendimentos registrados nos últimos 3 meses — confira se faltou lançar ou se o fundo parou de pagar</string>
+    <string name="campo_perfil_declarado">Rende todo mês? (perfil)</string>
+    <string name="perfil_padrao">Padrão da classe (%1$s)</string>
+
+    <!-- P5 Rendimentos -->
+    <string name="rend_headline">Em %1$s sua carteira rendeu %2$s</string>
+    <string name="rend_headline_pct">%1$s (%2$s)</string>
+    <string name="rend_ate_pregao">até o pregão de %1$s</string>
+    <string name="rend_valorizacao">Valorização</string>
+    <string name="rend_proventos">Proventos</string>
+    <string name="rend_parcial">parcial</string>
+    <string name="rend_parcial_explica">Meses marcados como parcial não têm cotação guardada para todos os dias. Toque em Completar histórico para baixar os meses que faltam.</string>
+    <string name="rend_mes_anterior">Mês anterior</string>
+    <string name="rend_mes_seguinte">Mês seguinte</string>
+    <string name="ano_anterior">Ano anterior</string>
+    <string name="ano_seguinte">Ano seguinte</string>
+    <string name="rend_vazio_mes">Nenhum investimento neste mês.</string>
+    <string name="lembrete_mensal">%1$s costuma pagar todo mês. Já recebeu em %2$s?</string>
+    <string name="lembrete_cupom">%1$s paga juros a cada 6 meses. Já recebeu em %2$s?</string>
+    <string name="lancar_provento">Lançar provento</string>
+    <string name="nao_pagou">Não pagou este mês</string>
+    <string name="completar_historico">Completar histórico</string>
+    <string name="completar_explica">Baixa da B3 os arquivos mensais dos últimos 12 meses que faltam (cerca de 9 MB cada) e guarda só as cotações dos seus ativos. Só no Wi‑Fi.</string>
+    <string name="completar_baixando">Baixando histórico…</string>
+    <plurals name="completar_ok">
+        <item quantity="one">Histórico completado: %1$d mês baixado.</item>
+        <item quantity="other">Histórico completado: %1$d meses baixados.</item>
+    </plurals>
+    <string name="completar_nada">O histórico já está completo.</string>
+    <string name="completar_wifi">Conecte-se a um Wi‑Fi para completar o histórico.</string>
+    <string name="completar_falhou">Não foi possível baixar agora. Tente de novo mais tarde.</string>
+    <string name="det_rendimentos">Rendimentos mês a mês</string>
+
+    <!-- P6 Gráficos -->
+    <string name="graf_ver_tabela">Ver como tabela</string>
+    <string name="graf_ver_grafico">Ver gráfico</string>
+    <string name="graf_evolucao">Evolução do patrimônio</string>
+    <string name="graf_rend_mes">Rendimento por mês</string>
+    <string name="graf_proventos_mes">Proventos por mês</string>
+    <string name="graf_cotacao">Cotação</string>
+    <string name="graf_patrimonio">Patrimônio</string>
+    <string name="graf_investido">Investido</string>
+    <string name="graf_fechamento">Fechamento</string>
+    <string name="graf_preco_medio">Preço médio</string>
+    <string name="graf_outros">Outros</string>
+    <string name="graf_1m">1M</string>
+    <string name="graf_6m">6M</string>
+    <string name="graf_1a">1A</string>
+    <string name="graf_tudo">Tudo</string>
+    <string name="graf_resumo_evolucao">De %1$s a %2$s o patrimônio foi de %3$s para %4$s; investido %5$s.</string>
+    <string name="graf_resumo_barras">%1$d meses, de %2$s a %3$s. Maior: %4$s em %5$s. Menor: %6$s em %7$s.</string>
+    <string name="graf_resumo_cotacao">Fechamentos de %1$s a %2$s. Último %3$s. Preço médio %4$s.</string>
+
+    <!-- P7 Exportar e backup -->
+    <string name="exp_titulo">Exportar e backup</string>
+    <string name="exp_nome_relatorio">Nome no relatório (opcional)</string>
+    <string name="exp_relatorios">Relatórios em PDF</string>
+    <string name="exp_rel_mes">Relatório do mês</string>
+    <string name="exp_rel_ano">Relatório do ano</string>
+    <string name="exp_extrato">Extrato de lançamentos</string>
+    <string name="exp_planilhas">Planilhas (CSV)</string>
+    <string name="exp_csv_lancamentos">Lançamentos</string>
+    <string name="exp_csv_posicoes">Posições</string>
+    <string name="exp_csv_rendimentos">Rendimentos mensais</string>
+    <string name="exp_salvar">Salvar</string>
+    <string name="exp_compartilhar">Compartilhar</string>
+    <string name="exp_de">De</string>
+    <string name="exp_ate">Até</string>
+    <string name="exp_aviso">Este arquivo contém seus dados financeiros. Guarde e compartilhe com cuidado.</string>
+    <string name="exp_entendi">Entendi</string>
+    <string name="exp_salvo">Arquivo salvo.</string>
+    <string name="exp_erro">Não foi possível gerar o arquivo.</string>
+    <string name="bk_titulo">Backup</string>
+    <string name="bk_fazer">Fazer backup</string>
+    <string name="bk_restaurar">Restaurar backup</string>
+    <string name="bk_ultimo">Último backup: %1$s</string>
+    <string name="bk_nunca">Nenhum backup ainda.</string>
+    <string name="bk_senha">Senha do backup</string>
+    <string name="bk_senha_repetir">Repita a senha</string>
+    <string name="bk_senha_curta">Use pelo menos 8 caracteres.</string>
+    <string name="bk_senha_diferente">As senhas não são iguais.</string>
+    <string name="bk_explica">O backup é um arquivo criptografado com a sua senha. Sem a senha ninguém consegue abrir o backup — nem a KodeTech. Guarde a senha em lugar seguro.</string>
+    <string name="bk_feito">Backup salvo.</string>
+    <string name="bk_senha_incorreta">Senha incorreta</string>
+    <string name="bk_invalido">Este arquivo não é um backup válido do Meus Investimentos (ou está incompleto).</string>
+    <string name="bk_conteudo">%1$s, %2$s, até %3$s</string>
+    <string name="bk_conteudo_vazio">%1$s, %2$s</string>
+    <plurals name="bk_lancamentos">
+        <item quantity="one">%1$d lançamento</item>
+        <item quantity="other">%1$d lançamentos</item>
+    </plurals>
+    <plurals name="bk_ativos">
+        <item quantity="one">%1$d ativo</item>
+        <item quantity="other">%1$d ativos</item>
+    </plurals>
+    <string name="bk_confirmar_titulo">Restaurar este backup?</string>
+    <string name="bk_confirmar_texto">Todos os dados atuais deste celular serão substituídos pelos do backup: %1$s.</string>
+    <string name="bk_restaurar_confirmar">Substituir dados</string>
+    <string name="bk_restaurado">Backup restaurado.</string>
+    <string name="bk_lembrete">Faça um backup: se você trocar ou perder o celular, seus dados só voltam com ele.</string>
+    <string name="bk_agora_nao">Agora não</string>
+    <string name="pdf_aviso_rf">Valores de renda fixa são estimativas brutas.</string>
+    <string name="pdf_gerado_em">Gerado em %1$s</string>
+    <string name="pdf_pagina">Página %1$d de %2$d</string>
+    <string name="pdf_periodo">Período: %1$s</string>
+    <string name="pdf_de_ate">%1$s a %2$s</string>
+    <string name="pdf_rend_ativo">Rendimento por ativo</string>
+    <string name="pdf_proventos_recebidos">Proventos recebidos</string>
+    <string name="pdf_lancamentos_mes">Lançamentos do mês</string>
+    <string name="pdf_mes_a_mes">Rendimento mês a mês</string>
+    <string name="pdf_proventos_ativo_mes">Proventos por ativo e mês</string>
+    <string name="pdf_posicao_fim">Posição no fim do ano</string>
+    <string name="pdf_nenhum">Nenhum.</string>
+    <string name="pdf_patrimonio_fim">Patrimônio no fim do período</string>
+    <string name="pdf_total">Total</string>
+    <string name="col_data">Data</string>
+    <string name="col_ativo">Ativo</string>
+    <string name="col_classe">Classe</string>
+    <string name="col_tipo">Tipo</string>
+    <string name="col_quantidade">Quantidade</string>
+    <string name="col_preco">Preço</string>
+    <string name="col_valor">Valor</string>
+    <string name="col_custos">Custos</string>
+    <string name="col_obs">Observações</string>
+    <string name="col_mes">Mês</string>
+    <string name="col_rendimento">Rendimento</string>
+    <string name="col_rendimento_pct">Rendimento %</string>
+    <string name="col_valor_inicio">Valor no início</string>
+    <string name="col_valor_fim">Valor no fim</string>
+    <string name="col_aportes">Aportes</string>
+    <string name="col_retiradas">Retiradas</string>
+    <string name="col_proventos">Proventos</string>
+    <string name="col_valor_atual">Valor atual</string>
+    <string name="col_custo">Custo</string>
+    <string name="col_resultado">Resultado</string>
+    <string name="col_resultado_pct">Resultado %</string>
+    <string name="col_preco_medio">Preço médio</string>
+    <string name="col_estimado">Estimado</string>
+    <string name="sim">sim</string>
+    <string name="nao">não</string>
+
+    <!-- P8 Widget -->
+    <string name="wid_patrimonio">Patrimônio</string>
+    <string name="wid_bolsa">Bolsa em %1$s</string>
+    <string name="wid_vazio">Abra o app para ver sua carteira.</string>
+    <string name="wid_pequeno">Patrimônio</string>
+    <string name="wid_medio">Patrimônio e ativos</string>
+    <string name="wid_oculto">R$ •••••</string>
+    <string name="aj_widget_valores">Mostrar valores no widget</string>
+    <string name="aj_widget_valores_desc">Desligado, o widget mostra só os percentuais. O app continua mostrando os valores.</string>
+
+    <!-- P9 Privacidade -->
+    <string name="discreto_esconder">Esconder valores</string>
+    <string name="discreto_mostrar">Mostrar valores</string>
+    <string name="aviso_geral">Este app não faz recomendação de investimento. Valores de renda fixa, poupança e fundos são estimativas brutas, antes de impostos e taxas. Cotações da bolsa podem ter atraso.</string>
+    <string name="priv_titulo">Como seus dados são tratados</string>
+    <string name="priv_t_guardado">O que fica guardado, e onde</string>
+    <string name="priv_guardado">Seus ativos, lançamentos, cotações baixadas e ajustes ficam só neste celular, num banco de dados criptografado. A chave fica no cofre de chaves do Android. Não existe conta, login nem cópia na nuvem: nem a KodeTech tem acesso aos seus dados.</string>
+    <string name="priv_t_rede">O que vai pela internet, e para quem</string>
+    <string name="priv_rede">O app só baixa dados públicos, sempre por conexão segura (HTTPS):
+• B3: o arquivo de cotações do dia, igual para todo mundo.
+• CVM: o arquivo de cotas dos fundos, igual para todo mundo.
+• Banco Central: os códigos das séries de juros e inflação (CDI, Selic, IPCA, poupança).
+• Mercado Bitcoin: os pares das criptomoedas que você tem (por exemplo BTC-BRL).</string>
+    <string name="priv_t_nunca">O que nunca sai do celular</string>
+    <string name="priv_nunca">Valores, quantidades, nomes dos seus ativos e qualquer dado que identifique você. O app não tem publicidade, não tem ferramentas de análise de uso e não envia relatórios de falha sozinho.</string>
+    <string name="priv_t_controle">Você no controle</string>
+    <string name="priv_controle">Em Ajustes › Exportar e backup você leva seus dados em PDF, planilha ou backup criptografado. Em Ajustes › Privacidade › Apagar todos os dados você apaga tudo deste celular. O registro de erros fica no celular e só sai se você mesmo enviar.</string>
+    <string name="priv_t_contato">Contato</string>
+    <string name="priv_contato">Dúvidas sobre privacidade: fale com a KodeTech pelo contato indicado na página do app na Play Store.</string>
+    <string name="priv_enviar_erros">Enviar relatório de erro</string>
+    <string name="priv_enviar_erros_desc">O relatório tem só o tipo de cada erro, onde aconteceu e quando. Você escolhe para quem enviar.</string>
+    <string name="priv_sem_erros">Nenhum erro registrado.</string>
+    <string name="apagar_titulo">Apagar todos os dados</string>
+    <string name="apagar_texto">Isto apaga deste celular todos os ativos, lançamentos, cotações, ajustes e o widget. Não dá para desfazer.</string>
+    <string name="apagar_sem_backup">Você não tem backup. Depois de apagar, seus dados não voltam.</string>
+    <string name="apagar_digite">Digite APAGAR para confirmar</string>
+    <string name="apagar_confirmar">Apagar tudo</string>
+
+    <!-- P10 Estados (INV-BR-62) -->
+    <string name="carregando">Carregando</string>
+    <string name="sem_conexao">Sem conexão · mostrando os dados salvos</string>
+    <string name="sem_conexao_dados">Sem conexão · dados de %1$s</string>
+    <string name="erro_fontes">Não foi possível atualizar: %1$s. Seus lançamentos e os últimos valores continuam aqui.</string>
+    <string name="tentar_novamente">Tentar novamente</string>
+
+    <!-- P10 Sobre: créditos (§13.3 item 6) -->
+    <string name="sobre_dados">Fontes dos dados: B3 (Cotações Históricas); CVM (Dados Abertos, Informe Diário de fundos), sob a Open Database License (ODbL); Banco Central do Brasil (SGS); Mercado Bitcoin (cotações de criptomoedas).</string>
+    <string name="sobre_licencas">Fonte Inter (SIL Open Font License 1.1). Ícones Lucide (licença ISC).</string>
+    <string name="demo_titulo">Carregar dados de demonstração</string>
+    <string name="demo_desc">Só na versão de teste. Carteira fictícia com 18 ativos e 24 meses.</string>
+    <string name="demo_confirmar">Todos os seus lançamentos e ativos serão substituídos por dados fictícios. Faça um backup antes se quiser voltar a eles.</string>
+    <string name="demo_carregar">Substituir pelos dados fictícios</string>
+</resources>

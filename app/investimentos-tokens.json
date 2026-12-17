@@ -1,0 +1,26 @@
+{
+  "_note": "INV-BR-61: single source of truth for colors. Keys in 'provisional' are placeholders until the MotelERP v1.6 §139 values are copied in; the rest come from spec §11.2/§11.3.",
+  "provisional": ["bg", "surface-2", "text", "text-2", "border", "primary", "on-primary", "chart-grid"],
+  "color": {
+    "light": {
+      "bg": "#F7F8FA", "surface": "#FFFFFF", "surface-2": "#F1F3F7",
+      "text": "#111827", "text-2": "#4B5563", "border": "#E5E7EB",
+      "primary": "#1D4ED8", "on-primary": "#FFFFFF",
+      "success-text": "#166534", "danger-text": "#B91C1C", "info-bg": "#EFF6FF", "info-text": "#1E40AF",
+      "up": "#166534", "down": "#B91C1C", "estimate-bg": "#EFF6FF", "estimate-text": "#1E40AF",
+      "chart-grid": "#E5E7EB",
+      "chart-1": "#257DE0", "chart-2": "#F47230", "chart-3": "#00B894", "chart-4": "#F2A600",
+      "chart-5": "#EE7FAC", "chart-6": "#008A17", "chart-7": "#6A4CE2", "chart-8": "#EC4647", "chart-other": "#6B7280"
+    },
+    "dark": {
+      "bg": "#0E1120", "surface": "#141828", "surface-2": "#1C2135",
+      "text": "#F3F4F6", "text-2": "#A9AFC4", "border": "#2A3048",
+      "primary": "#93B4FF", "on-primary": "#0E1120",
+      "success-text": "#86EFAC", "danger-text": "#FCA5A5", "info-bg": "#172554", "info-text": "#93C5FD",
+      "up": "#86EFAC", "down": "#FCA5A5", "estimate-bg": "#172554", "estimate-text": "#93C5FD",
+      "chart-grid": "#2A3048",
+      "chart-1": "#338CED", "chart-2": "#E76624", "chart-3": "#00A888", "chart-4": "#D28E05",
+      "chart-5": "#E24D8B", "chart-6": "#0AAC23", "chart-7": "#9887EF", "chart-8": "#EB6263", "chart-other": "#8B90B0"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The font (OFL) and icon (ISC) licenses must ship with the app even though no code reads them. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@raw/inter_ofl,@raw/lucide_license" />

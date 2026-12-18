@@ -35,7 +35,7 @@ O portfólio é o seed `dev` da §14.3 (`app/src/debug/.../dev/DemoSeed.kt`: 18 
 - Defeito achado e corrigido: o PDF e o CSV de rendimentos mostravam o código interno de renda fixa e "Outro" ("CDB110%DOCDI", "PREVIDENCIA") quando ele tinha até 12 caracteres. Agora usam a mesma regra da lista de Ativos: código para o que é negociado em bolsa e cripto, o nome digitado para o resto. O teste do P7 esperava o código e foi corrigido.
 - Conferido depois das correções: PDF do mês com as 18 posições pelo nome; widget e Carteira com o mesmo patrimônio (R$ 136.257,82) e variações normais; valores iguais depois de fechar e reabrir o app e de "Atualizar agora".
 
-## Para decisão do dono
+## Decidido pelo dono
 - Cores da alocação: a §10.10 dá a mesma cor a CDB/LC, LCI/LCA e Debêntures (`chart-3`) e a ETF e BDR (`chart-5`). Com a carteira completa do seed isso aparece como cores repetidas na barra e na legenda (cada linha tem o nome da classe). Mantido como especificado; **aprovado pelo dono em 17/12/2026**.
 
 ## Melhorias de design 1 (17/12/2026) — 20 referências aprovadas pelo dono em 17/12/2026
@@ -45,7 +45,7 @@ O portfólio é o seed `dev` da §14.3 (`app/src/debug/.../dev/DemoSeed.kt`: 18 
 - **Estado vazio**: botões "Registrar meu primeiro investimento" e "Restaurar backup" (mesmas ações do passo 3 do onboarding), em todas as abas; texto ajustado.
 - Nova captura `ativos_*` (lista de ativos). Total: 20 imagens.
 
-## Melhorias de design 2 (17/12/2026) — aguardam aprovação
+## Melhorias de design 2 (17/12/2026) — aprovadas pelo dono em 17/12/2026
 - Mesmo visual levado às outras telas, com peças comuns em `ui/common/Cards.kt` (cartão de destaque, blocos de valores, ícone da classe):
   - **Rendimentos**: frase do mês, "até o pregão de…" e Valorização/Proventos num cartão de destaque; ícone da classe em cada ativo.
   - **Histórico**: ícone da classe em cada lançamento.
@@ -53,7 +53,7 @@ O portfólio é o seed `dev` da §14.3 (`app/src/debug/.../dev/DemoSeed.kt`: 18 
 - Valores e percentuais em frases não quebram mais no meio ("+ R$ 1.055,96", "(+ 0,78%)") — espaço não separável. O teste do modo discreto (INV-T-57-01) passou a procurar também esse espaço, para não deixar vazar valor.
 - Novas capturas: `rendimentos_*`, `historico_*`, `cotacoes_*` (Cotações sem mudança visual, agora coberta). As telas que leem o relógio usam um app de teste com data fixa (16/12/2026). Total: 26 imagens.
 
-## Cobertura completa (17/12/2026) — aguardam aprovação
+## Cobertura completa (17/12/2026) — aprovadas pelo dono em 17/12/2026
 - Novas capturas: `lancamento_*` (novo lançamento de PETR4), `ajustes_*`, `exportar_*`, `onboarding_*`, `bloqueio_*`. Agora toda tela do app tem captura. Total: 36 imagens.
 - Corrigido em Exportar: as setas do mês e do ano eram os símbolos "‹ ›", pequenos, sem o valor entre elas, e lidos pelo TalkBack como símbolos. Agora são os mesmos ícones de Rendimentos, com "Mês anterior/seguinte" e "Ano anterior/seguinte", e o mês ou ano no meio.
 - A verificação de acessibilidade passou a apontar também botão cujo rótulo é só símbolo (com teste de controle).
@@ -88,3 +88,6 @@ O painel web nunca existiu (confirmado pelo dono). Saíram o botão "Importar do
 ## Versão 0.1.2 (17/12/2026)
 - Frames de `docs/frames` e banner recapturados no emulador (build debug com o modo demonstração; proteção de tela desligada só para a captura e religada depois). Única mudança visível: Resultado + 15,05% (regra nova do Resultado %), antes + 15,10%.
 - APK release instalado por cima da 0.1.1: versão 0.1.2 (código 3), dados mantidos, sem falhas no log.
+
+## Aprovação (17/12/2026)
+O dono aprovou as capturas das rodadas de design 2 e 3, as regravações das correções das auditorias e as próprias correções das duas auditorias (incluindo a regra nova do Resultado %, + 15,05% no seed `dev`).

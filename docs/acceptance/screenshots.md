@@ -91,3 +91,6 @@ O painel web nunca existiu (confirmado pelo dono). Saíram o botão "Importar do
 
 ## Aprovação (17/12/2026)
 O dono aprovou as capturas das rodadas de design 2 e 3, as regravações das correções das auditorias e as próprias correções das duas auditorias (incluindo a regra nova do Resultado %, + 15,05% no seed `dev`).
+
+## Versão 0.3.1 (18/12/2026)
+- Frames de `docs/frames` e banner recapturados no emulador (API 37, build debug com o modo demonstração, barra de status fixa em 9:11; proteção de tela desligada só para a captura e religada depois). A tela entra na mesma moldura de antes. Mudanças visíveis: botões com altura padrão e valores do dia da captura (hoje = 18/12/2026 no seed).

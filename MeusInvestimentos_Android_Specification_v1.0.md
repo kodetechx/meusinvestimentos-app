@@ -36,7 +36,7 @@ References to sibling products use their own identifiers with the version, e.g. 
 
 ### 1.2 What Changed from the Source Draft
 
-The source draft (Tiago, 16/12/2026) described a port of an existing web panel. The owner's request for this version changes its scope in several places:
+The source draft (Tiago, 16/12/2026) described a port of an existing web panel. **Correction (owner, 17/12/2026): no such web panel ever existed; that was an error in the earlier draft. Nothing is ported or imported from it** (§10.16 removed). The owner's request for this version changes its scope in several places:
 
 | Source draft | This version | Why |
 |---|---|---|
@@ -48,7 +48,7 @@ The source draft (Tiago, 16/12/2026) described a port of an existing web panel. 
 | No monthly view | **"Quanto rendeu no mês"** per asset and in total, and an **income profile** per asset ("Paga todo mês", "Rende todo dia útil"…) (§10.6) | Owner's main stated objective |
 | Evolution chart and export were "later" | **Charts** and **PDF/CSV export** are in v1.0 (§10.10, §10.14) | Owner: "gráficos e capacidade de exportar documentos" |
 | Notification when a provento is paid | Still future (§17); v1.0 shows in-app reminders instead (`INV-BR-38`) | Keeps v1.0 small; no notification permission needed |
-| Calculation rules for variable income, totals and the reference cases | **Kept** (`INV-BR-22`–`INV-BR-25`), with the same reference values | Already validated in the web panel |
+| Calculation rules for variable income, totals and the reference cases | **Kept** (`INV-BR-22`–`INV-BR-25`), with the same reference values | Taken from the source draft |
 
 ---
 
@@ -83,7 +83,6 @@ An individual in Brazil, beginner to intermediate, who invests in CDB, Tesouro D
 | Export | PDF reports (monthly, annual, statement), CSV tables |
 | Widget | Home-screen widget with total value and today's variation |
 | Security and LGPD | Encrypted local database, app lock (biometrics/PIN), discreet mode, encrypted backup, export and delete of all data, privacy notice |
-| Import | One-time import of the JSON exported by the existing web panel |
 
 ### 2.4 Out of Scope for v1.0 (future work in §17)
 
@@ -265,7 +264,7 @@ meusinvestimentos/
 │   ├── db/           # Room entities, DAOs, migrations, SQLCipher factory
 │   ├── market/       # B3CotahistProvider, BcbSgsProvider, CvmFundProvider, MercadoBitcoinProvider, DailyUpdate
 │   ├── security/     # KeystoreCipher, token store
-│   ├── backup/       # encrypted backup/restore, web-panel JSON import
+│   ├── backup/       # encrypted backup/restore
 │   └── export/       # PDF and CSV writers
 └── app/src/main/kotlin/com/kodetech/investimentos/
     ├── ui/theme/     # tokens (generated from investimentos-tokens.json), Inter, Lucide
@@ -312,7 +311,7 @@ English entity names; pt-BR labels in the UI. Every entity has `id` (UUID genera
 | Entity | Main fields | Notes |
 |---|---|---|
 | `Asset` | `classe`, `nome` (as typed, ≤ 60 chars), `codigo` (normalized ticker, fund CNPJ, or free key), `valuationMethod`, `quoteSymbol?`, `indexador?` (`CDI`/`SELIC`/`IPCA`/`PRE`), `taxa?`, `vencimento?`, `emissor?`, `cupom?` (`NONE`/`SEMIANNUAL`), `incomeProfileDeclared`, `notes?`, `arquivado` | §9. `codigo` unique per class |
-| `Entry` (Lançamento) | `assetId`, `data`, `tipo` (`COMPRA`/`VENDA`/`APLICACAO`/`RESGATE`/`PROVENTO`/`AJUSTE_SALDO`/`EVENTO`), `subtipoProvento?` (`DIVIDENDO`/`JCP`/`RENDIMENTO`/`JUROS`/`AMORTIZACAO`), `subtipoEvento?` (`DESDOBRAMENTO`/`GRUPAMENTO`/`BONIFICACAO`), `fator?`, `quantidade?`, `preco?`, `valor`, `custos?` (fees, added to cost), `notes?`, `origem` (`MANUAL`/`IMPORTADO`) | Source of truth (`INV-BR-03`). `criadoEm` orders entries of the same day |
+| `Entry` (Lançamento) | `assetId`, `data`, `tipo` (`COMPRA`/`VENDA`/`APLICACAO`/`RESGATE`/`PROVENTO`/`AJUSTE_SALDO`/`EVENTO`), `subtipoProvento?` (`DIVIDENDO`/`JCP`/`RENDIMENTO`/`JUROS`/`AMORTIZACAO`), `subtipoEvento?` (`DESDOBRAMENTO`/`GRUPAMENTO`/`BONIFICACAO`), `fator?`, `quantidade?`, `preco?`, `valor`, `custos?` (fees, added to cost), `notes?`, `origem` (`MANUAL`) | Source of truth (`INV-BR-03`). `criadoEm` orders entries of the same day |
 | `PriceHistory` | `symbol`, `source`, `date`, `close`, `fetchedAt` | One row per symbol per session (official close); day change is computed from consecutive rows |
 | `IndicatorHistory` | `code` (`CDI_D`/`SELIC_D`/`IPCA_M`/`POUP_195`/`USD_PTAX`/`CDI_AA`), `refDate`, `value`, `fetchedAt` | |
 | `FundQuota` | `cnpj`, `date`, `quota` | Only for CNPJs the user holds |
@@ -387,7 +386,6 @@ The user picks a class and the app fills everything it can. "Rende todo mês?" i
 | 10.13 | Home-screen widget | INV-RF13 | P8 |
 | 10.14 | Export, backup and restore | INV-RF14 | P7 |
 | 10.15 | Privacy and security settings | INV-RF15 | P2, P9 |
-| 10.16 | Import from the web panel | INV-RF16 | P9 |
 
 ### 10.2 Onboarding and App Lock (`INV-RF02`)
 
@@ -395,7 +393,7 @@ Three short screens on first start, each skippable except the first. **No login,
 
 1. "Seus dados ficam só no seu celular" — what the app does, what it doesn't (no bank access, no account, no recommendations), and "Os valores são atualizados uma vez por dia, depois do fechamento da bolsa, com dados oficiais da B3 e do Banco Central"; link to the privacy notice.
 2. **Proteção** — "Usar biometria ou PIN do celular para abrir o app" (on by default).
-3. **Primeiro investimento** — opens the new-entry form, or "Importar do painel web" (§10.16), or "Restaurar backup" (§10.14).
+3. **Primeiro investimento** — opens the new-entry form, or "Restaurar backup" (§10.14).
 
 - `INV-BR-12`: **App lock.** When on, the app asks for `BiometricPrompt` (strong biometrics or the device PIN/pattern/password) on cold start and after it has been in the background longer than the relock delay (default 1 minute; options: imediatamente, 1, 5, 15 minutos). The app never stores its own PIN. If the device has no screen lock, the option explains that one must be set in Android first.
 - `INV-BR-13`: **Screen protection.** `FLAG_SECURE` is on by default, so app screens don't appear in screenshots, screen recordings or the recent-apps preview. The user can turn it off in Ajustes › Privacidade (`[INV-OQ-13]`).
@@ -443,7 +441,7 @@ Three short screens on first start, each skippable except the first. **No login,
 
 ### 10.4 Valuation — Variable Income (`INV-RF04`)
 
-These rules come from the source draft and the web panel, unchanged.
+These rules come from the source draft, unchanged.
 
 - `INV-BR-19`: For each asset, entries are processed in date order (and `criadoEm` within a day), accumulating `qtd`, `custo`, `realizado`, `proventos`:
   1. **Compra:** `qtd += quantidade`; `custo += valor + custos`.
@@ -665,13 +663,9 @@ All charts follow §11.3. Each has a hover/tap tooltip with exact values and an 
 | `INV-T-57-01` | `INV-BR-57` | Given discreet mode, then no composed text on Carteira, Ativos, Rendimentos or Histórico matches `R\$ \d`. |
 | `INV-T-58-01` | `INV-BR-58` | Given a full P1–P9 test run with logging captured, then no captured line contains a seeded amount or asset name. |
 
-### 10.16 Import from the Web Panel (`INV-RF16`)
+### 10.16 (Removed) Import from a Web Panel
 
-- `INV-BR-59`: "Importar do painel web" reads the JSON exported by the existing panel (collections `lancamentos`, `ativos`, `mercado/cotacoes`, same fields as the source draft's data model). It maps classes (FII, ETF, ACAO, CDB, TESOURO, POUPANCA) and indexers (CDI, PRE, IPCA), normalizes tickers (`INV-BR-09`), shows a summary before writing ("37 lançamentos, 9 ativos; 2 lançamentos ignorados — ver motivo"), writes all or nothing, and marks entries `origem = IMPORTADO`. Running it twice imports nothing new (matched by the panel's `id`). Need at launch: `[INV-OQ-11]`.
-
-| Test | Covers | Given / When / Then |
-|---|---|---|
-| `INV-T-59-01` | `INV-BR-59` | Given a sample panel export with one entry whose date is in the future, then the summary lists it as ignored with the reason, the rest is imported, and a second import adds nothing. |
+Removed on 17/12/2026 by the owner: the web panel the earlier draft described never existed, so `INV-RF16` and `INV-BR-59` are withdrawn and there is nothing to import. Data reaches the app by manual entry and moves between phones by the encrypted backup (§10.14).
 
 ### 10.17 Notices
 
@@ -729,7 +723,7 @@ Five tabs in the bottom bar and a floating "+" on every tab:
 | **Histórico** | Entries (§10.11) | P2 |
 | **Cotações** | The user's assets' closes and the indicators they use, Como ler (§10.12) | P3 |
 | Novo/editar lançamento | Class tiles → form (§10.3) | P2 |
-| Ajustes (gear on Carteira) | Aparência, Privacidade e segurança, Cotações, Exportar e backup, Importar, Sobre | P2–P9 |
+| Ajustes (gear on Carteira) | Aparência, Privacidade e segurança, Cotações, Exportar e backup, Sobre | P2–P9 |
 | Onboarding, Bloqueio | §10.2 | P2 |
 
 - `INV-BR-62`: **Required states on every screen:** carregando (skeletons, not spinners over content), vazio (an illustration-free message that invites the first entry, with the "+" action), sem conexão (cached data with a discreet "Sem conexão · dados de 15/12 18:31" bar), erro (what failed, what still works, "Tentar novamente").
@@ -774,7 +768,7 @@ Five tabs in the bottom bar and a floating "+" on every tab:
 | P6 | Charts | P5 | |
 | P7 | PDF/CSV export, encrypted backup and restore | P5 | **M2 — dados completos e portáteis** |
 | P8 | Home-screen widget | P4 | |
-| P9 | Privacy pass (delete all, notice, discreet mode, logs), web-panel import | P7 | |
+| P9 | Privacy pass (delete all, notice, discreet mode, logs) | P7 | |
 | P10 | Hardening, accessibility, performance, pilot, Play release | P6–P9 | **v1.0** |
 
 ### 13.2 Phase Details
@@ -803,7 +797,7 @@ Each phase lists scope, testing protocol and exit criteria. Every phase ends wit
 
 #### P4 — Valuation and Portfolio → Milestone M1
 - **Scope:** §10.8, §10.9, corporate events (`INV-BR-19a`), wiring of §10.4–§10.5 to stored data and market history (`INV-BR-34`).
-- **Testing protocol:** `INV-T-45-01`, `INV-T-P4-01`, `INV-T-19a-01`, `INV-T-22-02`; **M1 script** (owner, real phone, no sign-up anywhere): register the owner's actual portfolio (or the web-panel data entered by hand) → compare every asset's value with the broker/bank app after the close (variable income exact to the official close; fixed income within 0,5% or explained) → airplane mode → app still opens and shows the same numbers.
+- **Testing protocol:** `INV-T-45-01`, `INV-T-P4-01`, `INV-T-19a-01`, `INV-T-22-02`; **M1 script** (owner, real phone, no sign-up anywhere): register the owner's actual portfolio → compare every asset's value with the broker/bank app after the close (variable income exact to the official close; fixed income within 0,5% or explained) → airplane mode → app still opens and shows the same numbers.
 - **Exit:** M1 script signed in `docs/acceptance/M1.md`.
 
 #### P5 — Monthly Yield and Income Profiles
@@ -827,9 +821,9 @@ Each phase lists scope, testing protocol and exit criteria. Every phase ends wit
 - **Exit:** tests green; widget checked for 3 days on the owner's phone; manual signed.
 
 #### P9 — Privacy Pass and Import
-- **Scope:** §10.15, §10.16, privacy notice text.
-- **Testing protocol:** `INV-T-54-01`, `INV-T-55-01`, `INV-T-57-01`, `INV-T-58-01`, `INV-T-59-01`; manual: import a real export of the web panel; review the privacy notice with the owner.
-- **Exit:** tests green; real panel data imported and checked; privacy notice text approved; manual signed.
+- **Scope:** §10.15, privacy notice text.
+- **Testing protocol:** `INV-T-54-01`, `INV-T-55-01`, `INV-T-57-01`, `INV-T-58-01`; manual: review the privacy notice with the owner.
+- **Exit:** tests green; privacy notice text approved; manual signed.
 
 #### P10 — Hardening and Release → v1.0
 - **Scope:** §12 non-functional pass (performance on a mid-range device, font scale 200%, TalkBack on every screen, dark theme on every screen), release checklist (§13.3).
@@ -902,7 +896,7 @@ A deterministic `dev` seed: 18 assets across all classes (PETR4, KNRI11, HGLG11,
 | `[INV-OQ-8]` | Net values (income tax, IOF) and the annual tax report | Gross only; tax is future | After v1.0 |
 | `[INV-OQ-9]` | Final name and package | "Meus Investimentos", `com.kodetech.investimentos` | P0 |
 | `[INV-OQ-10]` | Legal review of the privacy notice; Play Data safety answers (are crypto pairs sent to Mercado Bitcoin "data shared"?); financial features declaration; KodeTech contact for privacy requests | Notice as in `INV-BR-56`; review before release | P10 |
-| `[INV-OQ-11]` | Is importing the web panel's data needed at launch? | Yes (P9) | P9 |
+| `[INV-OQ-11]` | Is importing the web panel's data needed at launch? | **No: there is no web panel** (owner, 17/12/2026); §10.16 removed | — |
 | `[INV-OQ-12]` | Widget: also a list of tickers like Investing.com's (medium size)? | Yes, up to 4 tickers in the medium size | P8 |
 | `[INV-OQ-13]` | Screenshot protection on by default | On | P2 |
 | `[INV-OQ-14]` | *Resolved (rev. 2, D9):* one update a day after the close | — | — |

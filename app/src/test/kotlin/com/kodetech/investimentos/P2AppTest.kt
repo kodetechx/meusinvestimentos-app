@@ -30,6 +30,10 @@ class P2AppTest {
         assertFalse(shouldRelock(t0, t0 + 30_000, 1))
         assertTrue(shouldRelock(t0, t0 + 90_000, 1))
         assertTrue(shouldRelock(t0, t0 + 1, 0))
+        assertTrue(shouldRelock(t0, t0, 0))
+        // a counter that went back (or a stale value) must relock, never skip the lock
+        assertTrue(shouldRelock(t0, t0 - 3_600_000, 0))
+        assertTrue(shouldRelock(t0, t0 - 1, 5))
         // shortcut: "no portfolio content composed before success" is structural (MainActivity shows only LockScreen); a Compose UI test comes in P10.
     }
 

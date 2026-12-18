@@ -77,3 +77,14 @@ O portfólio é o seed `dev` da §14.3 (`app/src/debug/.../dev/DemoSeed.kt`: 18 
 6. INV-T-05-01 no aparelho: `data/src/androidTest/.../EncryptionDeviceTest.kt` (`./gradlew :data:connectedDebugAndroidTest`, precisa de emulador; não roda no CI). Verificado que falha se a criptografia for retirada.
 7. Toque duplo em "Salvar" não grava o lançamento duas vezes.
 8. Comentários de pendências já resolvidas atualizados.
+
+## Importação do painel web removida (17/12/2026)
+O painel web nunca existiu (confirmado pelo dono). Saíram o botão "Importar do painel web · Disponível em breve" do passo 3 do início e o item de Ajustes; a exceção do INV-T-59-01 no teste INV-BR-64 também saiu. Capturas `ajustes_*` regravadas.
+
+## Segunda auditoria (17/12/2026)
+- **Redirecionamento fora da lista de servidores:** a verificação da lista (INV-BR-06) passou a ser `addNetworkInterceptor`, que roda em cada salto. Antes, um 302 de um servidor permitido levava a outro host sem nova verificação (provado com um teste descartável). Teste novo: `a redirect to another host is refused`; ele falha com a versão antiga. Os quatro servidores reais responderam sem redirecionamento.
+- **Bloqueio contornado mudando o relógio:** o tempo em segundo plano agora usa `SystemClock.elapsedRealtime()` (contador desde o boot, que o usuário não altera), e um intervalo negativo também bloqueia. Teste INV-T-12-01 ampliado.
+
+## Versão 0.1.2 (17/12/2026)
+- Frames de `docs/frames` e banner recapturados no emulador (build debug com o modo demonstração; proteção de tela desligada só para a captura e religada depois). Única mudança visível: Resultado + 15,05% (regra nova do Resultado %), antes + 15,10%.
+- APK release instalado por cima da 0.1.1: versão 0.1.2 (código 3), dados mantidos, sem falhas no log.

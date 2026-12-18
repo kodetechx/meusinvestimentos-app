@@ -14,7 +14,6 @@
     <string name="voltar">Voltar</string>
     <string name="vazio_titulo">Nenhum investimento ainda</string>
     <string name="vazio_texto">Registre o primeiro para ver quanto você tem e quanto rendeu. Seus dados ficam só no seu celular.</string>
-    <string name="em_breve">Disponível em breve</string>
 
     <!-- Onboarding (§10.2) -->
     <string name="onb1_titulo">Seus dados ficam só no seu celular</string>
@@ -24,7 +23,6 @@
     <string name="onb2_sem_bloqueio">Para usar esta proteção, defina antes um bloqueio de tela (PIN, padrão, senha ou biometria) nas configurações do Android.</string>
     <string name="onb3_titulo">Primeiro investimento</string>
     <string name="onb3_registrar">Registrar meu primeiro investimento</string>
-    <string name="onb3_importar">Importar do painel web</string>
     <string name="onb3_restaurar">Restaurar backup</string>
     <string name="onb3_depois">Agora não</string>
     <string name="continuar">Continuar</string>
@@ -167,7 +165,6 @@
     <string name="rebloqueio_15">15 minutos</string>
     <string name="aj_protecao_tela">Esconder telas em capturas e na lista de apps recentes</string>
     <string name="aj_exportar">Exportar e backup</string>
-    <string name="aj_importar">Importar do painel web</string>
     <string name="aj_sobre">Sobre</string>
     <string name="versao">Versão %1$s</string>
 

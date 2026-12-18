@@ -29,4 +29,19 @@ class NetworkTest {
             assertEquals("/dados/serie/bcdata.sgs.12/dados", req.path)
         }
     }
+
+    @Test fun `INV-T-06-01 a redirect to another host is refused`() {
+        MockWebServer().use { other ->
+            MockWebServer().use { allowed ->
+                other.start(java.net.InetAddress.getByName("127.0.0.1"), 0)
+                allowed.start(java.net.InetAddress.getByName("localhost"), 0)
+                other.enqueue(MockResponse().setBody("reached"))
+                val target = other.url("/x").newBuilder().host("127.0.0.1").build()
+                allowed.enqueue(MockResponse().setResponseCode(302).addHeader("Location", target.toString()))
+                val client = OkHttpClient.Builder().addNetworkInterceptor(AllowListInterceptor(setOf(allowed.hostName), requireHttps = false)).build()
+                assertFailsWith<IOException> { client.newCall(Request.Builder().url(allowed.url("/f")).build()).execute().close() }
+                assertEquals(0, other.requestCount)
+            }
+        }
+    }
 }

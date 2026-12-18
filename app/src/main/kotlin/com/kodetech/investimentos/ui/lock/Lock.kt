@@ -27,9 +27,12 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.kodetech.investimentos.R
 
-/** INV-BR-12: relock when the app stayed in the background at least [relockMinutes] (0 = always). */
+/**
+ * INV-BR-12: relock when the app stayed in the background at least [relockMinutes] (0 = always).
+ * Times come from the boot counter; a negative gap (clock went back) relocks too.
+ */
 fun shouldRelock(backgroundAtMillis: Long, nowMillis: Long, relockMinutes: Int): Boolean =
-    nowMillis - backgroundAtMillis >= relockMinutes * 60_000L
+    nowMillis - backgroundAtMillis !in 0 until relockMinutes * 60_000L
 
 /** BIOMETRIC_STRONG with DEVICE_CREDENTIAL is not supported before API 30. */
 val LOCK_AUTHENTICATORS: Int =

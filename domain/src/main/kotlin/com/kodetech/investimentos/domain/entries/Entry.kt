@@ -7,7 +7,7 @@ import java.time.LocalDate
 enum class EntryType { COMPRA, VENDA, APLICACAO, RESGATE, PROVENTO, AJUSTE_SALDO, EVENTO }
 enum class ProventoKind { DIVIDENDO, JCP, RENDIMENTO, JUROS, AMORTIZACAO }
 enum class EventKind { DESDOBRAMENTO, GRUPAMENTO, BONIFICACAO }
-enum class Origem { MANUAL, IMPORTADO }
+enum class Origem { MANUAL }
 
 /**
  * §8 Lançamento. [valor] is the total in R$ (gross for COMPRA/VENDA: quantidade × preço);

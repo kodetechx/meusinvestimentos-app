@@ -74,10 +74,6 @@ fun Onboarding(lockAvailable: Boolean, onFinish: (lockOn: Boolean, start: StartA
                 else -> {
                     Title(R.string.onb3_titulo)
                     Button(onClick = { onFinish(lockOn, StartAt.NEW_ENTRY) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.onb3_registrar)) }
-                    // import waits for a real export of the web panel (INV-R4); see docs/acceptance/P9.md
-                    OutlinedButton(onClick = {}, Modifier.fillMaxWidth(), enabled = false) {
-                        Text(stringResource(R.string.onb3_importar) + " · " + stringResource(R.string.em_breve))
-                    }
                     OutlinedButton(onClick = { onFinish(lockOn, StartAt.RESTORE) }, Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.onb3_restaurar))
                     }

@@ -1,6 +1,7 @@
 package com.kodetech.investimentos
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -96,11 +97,12 @@ class MainActivity : FragmentActivity() {
         super.onStart()
         val since = backgroundAt ?: return
         val s = settings ?: return
-        if (!authInProgress && s.lockEnabled && shouldRelock(since, app.clock.millis(), s.relockMinutes)) locked = true
+        if (!authInProgress && s.lockEnabled && shouldRelock(since, SystemClock.elapsedRealtime(), s.relockMinutes)) locked = true
     }
 
     override fun onStop() {
         super.onStop()
-        if (!authInProgress) backgroundAt = app.clock.millis()
+        // boot counter, not the wall clock: changing the time in Settings must not skip the lock
+        if (!authInProgress) backgroundAt = SystemClock.elapsedRealtime()
     }
 }

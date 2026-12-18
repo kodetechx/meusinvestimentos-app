@@ -18,7 +18,8 @@ class AllowListInterceptor(private val hosts: Set<String> = ALLOWED_HOSTS, priva
 }
 
 fun marketHttpClient(): OkHttpClient = OkHttpClient.Builder()
-    .addInterceptor(AllowListInterceptor())
+    // network interceptor: runs on every hop, so a redirect to another host is refused too
+    .addNetworkInterceptor(AllowListInterceptor())
     .connectTimeout(20, TimeUnit.SECONDS)
     .readTimeout(60, TimeUnit.SECONDS)
     .build()

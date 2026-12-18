@@ -77,10 +77,6 @@ fun SettingsScreen(settings: Settings, repo: SettingsRepository, lockAvailable: 
             // INV-BR-53: always shown here while a backup is due
             if (backupDue) Text(stringResource(R.string.bk_lembrete), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
-        Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(stringResource(R.string.aj_importar), style = MaterialTheme.typography.bodyLarge)
-            Text(stringResource(R.string.em_breve), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         Section(R.string.aj_sobre)
         Hint(text = stringResource(R.string.versao, BuildConfig.VERSION_NAME))

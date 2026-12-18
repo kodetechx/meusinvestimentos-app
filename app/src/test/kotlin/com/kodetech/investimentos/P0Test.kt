@@ -39,7 +39,6 @@ class P0Test {
             .flatMap { f -> id.findAll(f.readText()).map { it.value } }.toSet()
         val notRequired = mapOf(
             "INV-T-P4-02" to "only the naming example in the spec's ID table",
-            "INV-T-59-01" to "web-panel import blocked: needs a sample export (INV-R4)",
         )
         val missing = spec - tests - notRequired.keys
         assertTrue(missing.isEmpty(), "spec test IDs without a test: $missing")

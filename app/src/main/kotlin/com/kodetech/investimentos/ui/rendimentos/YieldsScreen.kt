@@ -1,5 +1,6 @@
 package com.kodetech.investimentos.ui.rendimentos
 
+import com.kodetech.investimentos.ui.common.actionButton
 import com.kodetech.investimentos.ui.common.brl
 import com.kodetech.investimentos.ui.common.brlSigned
 import androidx.compose.foundation.background
@@ -148,7 +149,7 @@ fun YieldsScreen(
                 Text(stringResource(R.string.rend_parcial_explica), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.completar_explica), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp))
-                OutlinedButton(onClick = vm::completeHistory, enabled = !vm.completing, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                OutlinedButton(onClick = vm::completeHistory, enabled = !vm.completing, modifier = Modifier.padding(top = 8.dp).actionButton()) {
                     Text(stringResource(if (vm.completing) R.string.completar_baixando else R.string.completar_historico))
                 }
                 vm.completion?.let { c ->

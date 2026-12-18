@@ -1,5 +1,7 @@
 package com.kodetech.investimentos.ui.ajustes
 
+import com.kodetech.investimentos.ui.common.ButtonHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -111,9 +113,9 @@ fun ExportScreen(vm: ExportViewModel, settings: Settings, snackbar: SnackbarHost
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(stringResource(R.string.bk_explica), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { askBackup = true }, enabled = !vm.busy) { Text(stringResource(R.string.bk_fazer)) }
-            OutlinedButton(onClick = { restorePicker.launch(arrayOf("*/*")) }, enabled = !vm.busy) { Text(stringResource(R.string.bk_restaurar)) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { askBackup = true }, Modifier.weight(1f).heightIn(min = ButtonHeight), enabled = !vm.busy) { Text(stringResource(R.string.bk_fazer)) }
+            OutlinedButton(onClick = { restorePicker.launch(arrayOf("*/*")) }, Modifier.weight(1f).heightIn(min = ButtonHeight), enabled = !vm.busy) { Text(stringResource(R.string.bk_restaurar)) }
         }
     }
 
@@ -167,9 +169,9 @@ private fun Title(res: Int) = Text(
 
 @Composable
 private fun Actions(vm: ExportViewModel, k: ExportKind, onSave: (ExportKind) -> Unit, onShare: (ExportKind) -> Unit) =
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(onClick = { onSave(k) }, enabled = !vm.busy) { Text(stringResource(R.string.exp_salvar)) }
-        OutlinedButton(onClick = { onShare(k) }, enabled = !vm.busy) { Text(stringResource(R.string.exp_compartilhar)) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = { onSave(k) }, Modifier.weight(1f).heightIn(min = ButtonHeight), enabled = !vm.busy) { Text(stringResource(R.string.exp_salvar)) }
+        OutlinedButton(onClick = { onShare(k) }, Modifier.weight(1f).heightIn(min = ButtonHeight), enabled = !vm.busy) { Text(stringResource(R.string.exp_compartilhar)) }
     }
 
 /** Passphrase entry; [confirm] asks twice (INV-BR-51). The CharArray is handed over and wiped by the receiver. */

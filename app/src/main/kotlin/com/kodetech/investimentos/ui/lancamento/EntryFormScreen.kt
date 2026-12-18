@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -40,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kodetech.investimentos.R
 import com.kodetech.investimentos.domain.assets.AssetClass
@@ -50,6 +52,7 @@ import com.kodetech.investimentos.domain.entries.EventKind
 import com.kodetech.investimentos.ui.common.Choice
 import com.kodetech.investimentos.ui.common.DateInput
 import com.kodetech.investimentos.ui.common.Input
+import com.kodetech.investimentos.ui.common.actionButton
 import com.kodetech.investimentos.ui.common.message
 import com.kodetech.investimentos.ui.icon
 import com.kodetech.investimentos.ui.label
@@ -90,10 +93,15 @@ private fun ClassPicker(modifier: Modifier, onPick: (AssetClass) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(AssetClass.entries) { c ->
-                ElevatedCard(onClick = { onPick(c) }, modifier = Modifier.heightIn(min = 88.dp)) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(painterResource(c.icon()), contentDescription = null, Modifier.size(28.dp))
-                        Text(stringResource(c.label()), style = MaterialTheme.typography.titleSmall)
+                // every tile the same size: room for a two-line label, icon and label centered
+                ElevatedCard(onClick = { onPick(c) }, modifier = Modifier.fillMaxWidth().heightIn(min = 112.dp)) {
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Icon(painterResource(c.icon()), contentDescription = null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(c.label()), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -119,10 +127,17 @@ private fun Form(vm: EntryFormViewModel, f: EntryForm, modifier: Modifier, onClo
     ) {
         Text(stringResource(f.classe.label()), style = MaterialTheme.typography.titleMedium)
 
-        // entry type
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            f.allowedTypes.forEach { t ->
-                FilterChip(selected = f.tipo == t, onClick = { set(f.copy(tipo = t)) }, label = { Text(stringResource(t.label(f.classe))) })
+        // entry type: equal chips, two per row
+        f.allowedTypes.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pair.forEach { t ->
+                    FilterChip(
+                        selected = f.tipo == t, onClick = { set(f.copy(tipo = t)) },
+                        label = { Text(stringResource(t.label(f.classe)), Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    )
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
 
@@ -222,7 +237,7 @@ private fun Form(vm: EntryFormViewModel, f: EntryForm, modifier: Modifier, onClo
             val name = f.asset?.nome ?: f.codigo.uppercase().ifBlank { f.nome }
             Text(it.message(name, f.classe.units()), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
-        Button(onClick = { vm.save(onClose) }, enabled = !vm.saving, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Button(onClick = { vm.save(onClose) }, enabled = !vm.saving, modifier = Modifier.padding(top = 8.dp).actionButton()) {
             Text(stringResource(R.string.salvar))
         }
     }

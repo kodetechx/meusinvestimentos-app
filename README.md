@@ -1,4 +1,4 @@
-# Meus Investimentos
+# <img src="docs/icon/icon.png" width="40" alt=""> Meus Investimentos
 
 App Android gratuito e privado da KodeTech para acompanhar investimentos de qualquer tipo: quanto você investiu, quanto cada ativo vale hoje e quanto rendeu no mês.
 

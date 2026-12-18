@@ -1,5 +1,7 @@
 package com.kodetech.investimentos.ui.ativos
 
+import com.kodetech.investimentos.ui.common.actionButton
+import com.kodetech.investimentos.ui.common.ButtonHeight
 import com.kodetech.investimentos.ui.common.brl
 import com.kodetech.investimentos.ui.common.brlAxis
 import com.kodetech.investimentos.ui.common.brlSigned
@@ -133,11 +135,11 @@ fun AssetDetailScreen(
             }
 
             Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { onNewEntry(a.id, null) }, Modifier.weight(1f)) { Text(stringResource(R.string.det_novo_lancamento), maxLines = 1) }
-                OutlinedButton(onClick = { editing = true }, Modifier.weight(1f)) { Text(stringResource(R.string.det_editar_ativo), maxLines = 1) }
+                OutlinedButton(onClick = { onNewEntry(a.id, null) }, Modifier.weight(1f).heightIn(min = ButtonHeight)) { Text(stringResource(R.string.det_novo_lancamento), maxLines = 1) }
+                OutlinedButton(onClick = { editing = true }, Modifier.weight(1f).heightIn(min = ButtonHeight)) { Text(stringResource(R.string.det_editar_ativo), maxLines = 1) }
             }
             if (a.method != ValuationMethod.MARKET_QUOTE && a.method != ValuationMethod.CVM_QUOTA) {
-                OutlinedButton(onClick = { onNewEntry(a.id, EntryType.AJUSTE_SALDO) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.det_ajustar_saldo)) }
+                OutlinedButton(onClick = { onNewEntry(a.id, EntryType.AJUSTE_SALDO) }, Modifier.padding(top = 8.dp).actionButton()) { Text(stringResource(R.string.det_ajustar_saldo)) }
             }
 
             // INV-BR-36 price movement

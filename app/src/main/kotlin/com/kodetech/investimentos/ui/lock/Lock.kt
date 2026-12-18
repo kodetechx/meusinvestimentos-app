@@ -10,8 +10,12 @@ import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.kodetech.investimentos.R
+import com.kodetech.investimentos.ui.common.AppMark
+import com.kodetech.investimentos.ui.common.ButtonHeight
+import com.kodetech.investimentos.ui.common.contentWidth
 
 /**
  * INV-BR-12: relock when the app stayed in the background at least [relockMinutes] (0 = always).
@@ -65,12 +72,17 @@ fun applyScreenProtection(window: Window, on: Boolean) {
 fun LockScreen(onUnlock: () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(
+            Modifier.fillMaxSize().padding(32.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(48.dp))
+            AppMark()
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-            Button(onClick = onUnlock) { Text(stringResource(R.string.desbloquear)) }
+            Button(onClick = onUnlock, Modifier.contentWidth().heightIn(min = ButtonHeight)) {
+                Icon(painterResource(R.drawable.ic_lock), contentDescription = null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.desbloquear))
+            }
         }
     }
 }

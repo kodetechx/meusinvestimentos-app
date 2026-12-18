@@ -16,6 +16,7 @@
     <string name="vazio_texto">Registre o primeiro para ver quanto você tem e quanto rendeu. Seus dados ficam só no seu celular.</string>
 
     <!-- Onboarding (§10.2) -->
+    <string name="onb_passo">Passo %1$d de %2$d</string>
     <string name="onb1_titulo">Seus dados ficam só no seu celular</string>
     <string name="onb1_texto">O Meus Investimentos registra o que você investiu e calcula quanto vale hoje e quanto rendeu no mês.\n\nNão acessa seu banco nem sua corretora, não tem conta nem cadastro e não faz recomendações.\n\nOs valores são atualizados uma vez por dia, depois do fechamento da bolsa, com dados oficiais da B3 e do Banco Central.</string>
     <string name="onb2_titulo">Proteção</string>

@@ -1,5 +1,8 @@
 package com.kodetech.investimentos.ui.shell
 
+import com.kodetech.investimentos.ui.common.contentWidth
+import com.kodetech.investimentos.ui.common.ButtonHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -315,8 +318,12 @@ fun EmptyState(modifier: Modifier = Modifier) {
         // INV-BR-62: the empty state invites the first entry, with the same actions as onboarding step 3
         actions?.let { (newEntry, restore) ->
             androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 8.dp))
-            androidx.compose.material3.Button(onClick = newEntry) { Text(stringResource(R.string.onb3_registrar)) }
-            androidx.compose.material3.TextButton(onClick = restore) { Text(stringResource(R.string.onb3_restaurar)) }
+            androidx.compose.material3.Button(onClick = newEntry, Modifier.contentWidth().heightIn(min = ButtonHeight)) {
+                Text(stringResource(R.string.onb3_registrar))
+            }
+            androidx.compose.material3.TextButton(onClick = restore, Modifier.contentWidth().heightIn(min = ButtonHeight)) {
+                Text(stringResource(R.string.onb3_restaurar))
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.kodetech.investimentos.ui.cotacoes
 
+import com.kodetech.investimentos.ui.common.actionButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +42,7 @@ fun QuotesScreen(vm: QuotesViewModel, modifier: Modifier = Modifier) {
     LazyColumn(modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp, 8.dp, 16.dp, 96.dp)) {
         item {
             val done = vm.lastReport?.allDone == true
-            OutlinedButton(onClick = vm::refresh, enabled = !vm.updating, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = vm::refresh, enabled = !vm.updating, modifier = Modifier.actionButton()) {
                 Text(stringResource(when { vm.updating -> R.string.cot_atualizando; done -> R.string.cot_ja_atualizado; else -> R.string.cot_atualizar }))
             }
         }

@@ -52,17 +52,20 @@ class B3Importer(private val repo: PortfolioRepository) {
         var existing = 0
         val refused = sortedSetOf<String>()
         val seen = mutableMapOf<String, Int>()
+        // a hand-typed entry has no B3 price to match, so each one covers a single trade of that day, type and quantity
+        val seenByQty = mutableMapOf<String, Int>()
         // date order, buys first within a day, so a day trade's sale finds its shares
         for (t in extract.trades.sortedWith(compareBy({ it.data }, { it.tipo != EntryType.COMPRA }))) {
             val classe = classes.getValue(t.codigo)
             val key = "${t.data}|${t.tipo}|${t.codigo}|${t.quantidade.stripTrailingZeros().toPlainString()}|${t.preco.stripTrailingZeros().toPlainString()}"
             val n = seen.merge(key, 1, Int::plus)!!
+            val nByQty = seenByQty.merge(key.substringBeforeLast('|'), 1, Int::plus)!!
             val id = "b3-" + sha256("$key|$n").take(24)
             val asset = assets.firstOrNull { it.codigo == t.codigo && it.classe == classe }
                 ?: Asset(id = UUID.randomUUID().toString(), classe = classe, nome = t.codigo, codigo = t.codigo)
             val typedByHand = entries.count {
                 it.assetId == asset.id && !it.id.startsWith("b3-") && it.data == t.data && it.tipo == t.tipo && it.quantidade?.compareTo(t.quantidade) == 0
-            } >= n
+            } >= nByQty
             if (typedByHand || repo.entry(id) != null) { existing++; continue }
             val e = Entry(id = id, assetId = asset.id, data = t.data, tipo = t.tipo, valor = t.quantidade * t.preco,
                 quantidade = t.quantidade, preco = t.preco, notes = notes)

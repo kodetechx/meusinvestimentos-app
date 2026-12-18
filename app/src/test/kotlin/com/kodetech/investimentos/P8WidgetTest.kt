@@ -32,6 +32,13 @@ import kotlin.test.assertNotNull
 /** The real database key lives in the Android Keystore, which Robolectric lacks. */
 open class TestApp : InvestimentosApp() {
     override val database by lazy { com.kodetech.investimentos.data.db.AppDatabase.inMemory(this) }
+
+    // the start-up market update of a test that holds assets ends after that test and schedules the daily job;
+    // without WorkManager set up, that failure landed in whichever test ran next
+    override fun onCreate() {
+        runCatching { androidx.work.WorkManager.initialize(this, androidx.work.Configuration.Builder().build()) }
+        super.onCreate()
+    }
 }
 
 @RunWith(RobolectricTestRunner::class)

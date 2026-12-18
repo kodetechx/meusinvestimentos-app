@@ -7,6 +7,9 @@ import com.kodetech.investimentos.importacao.B3FormatException
 import com.kodetech.investimentos.importacao.B3Importer
 import com.kodetech.investimentos.importacao.B3Negociacao
 import com.kodetech.investimentos.importacao.B3Trade
+import com.kodetech.investimentos.importacao.readAtMost
+import com.kodetech.investimentos.domain.assets.Asset
+import com.kodetech.investimentos.domain.entries.Entry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
@@ -121,5 +124,27 @@ class B3ImportTest {
         assertEquals(0, again.imported)
         assertEquals(3, again.existing)
         assertEquals(3, app.portfolio.entries.first().size)
+    }
+
+    @Test fun `a hand-typed buy covers one trade only, not every trade of that quantity on the day`() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<TestApp>()
+        val day = LocalDate.of(2026, 12, 2)
+        val petr = Asset("p", AssetClass.ACOES, "PETR4", "PETR4")
+        app.portfolio.save(petr, Entry("hand", "p", day, EntryType.COMPRA, BigDecimal("3000"), BigDecimal("100"), BigDecimal("30")))
+        val x = B3Negociacao.read(xlsx(listOf(
+            header,
+            listOf("02/12/2026", "Compra", "Mercado à Vista", "-", "SANTANDER CCVM S/A", "PETR4", 100, 30, 3000),
+            listOf("02/12/2026", "Compra", "Mercado à Vista", "-", "SANTANDER CCVM S/A", "PETR4", 100, 31, 3100),
+        )).inputStream())
+        val r = B3Importer(app.portfolio).import(x, mapOf("PETR4" to AssetClass.ACOES), "Importado da B3")
+        assertEquals(1 to 1, r.imported to r.existing)
+        assertEquals(BigDecimal("200"), app.portfolio.entries.first().sumOf { it.quantidade!! }.stripTrailingZeros().let { BigDecimal(it.toPlainString()) })
+        // and importing again still adds nothing
+        assertEquals(0, B3Importer(app.portfolio).import(x, mapOf("PETR4" to AssetClass.ACOES), "Importado da B3").imported)
+    }
+
+    @Test fun `reading stops at the limit`() {
+        assertEquals(5, ByteArray(5).inputStream().readAtMost(5)?.size)
+        assertEquals(null, ByteArray(6).inputStream().readAtMost(5))
     }
 }

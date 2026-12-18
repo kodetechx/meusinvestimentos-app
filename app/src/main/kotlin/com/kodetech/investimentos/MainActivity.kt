@@ -15,6 +15,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.kodetech.investimentos.data.Settings
 import com.kodetech.investimentos.data.ThemeMode
@@ -32,10 +34,13 @@ import kotlinx.coroutines.launch
 class MainActivity : FragmentActivity() {
     private val app get() = application as InvestimentosApp
     private var settings by mutableStateOf<Settings?>(null)
-    /** Cold start counts as locked (INV-BR-12). */
-    private var locked by mutableStateOf(true)
-    private var backgroundAt: Long? = null
-    private var authInProgress = false
+    // lives in a ViewModel: kept when the system recreates the screen (night mode, font size), dropped with the
+    // process, so a cold start is still locked (INV-BR-12)
+    private val lock by lazy { ViewModelProvider(this)[LockState::class.java] }
+    private var locked: Boolean
+        get() = lock.locked
+        set(v) { lock.locked = v }
+
     private var startAt by mutableStateOf(StartAt.CARTEIRA)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,20 +94,30 @@ class MainActivity : FragmentActivity() {
             locked = false
             return
         }
-        authInProgress = true
-        authenticate(this, onSuccess = { locked = false }, onEnd = { authInProgress = false })
+        lock.authInProgress = true
+        authenticate(this, onSuccess = { locked = false }, onEnd = { lock.authInProgress = false })
     }
 
     override fun onStart() {
         super.onStart()
-        val since = backgroundAt ?: return
+        val since = lock.backgroundAt ?: return
         val s = settings ?: return
-        if (!authInProgress && s.lockEnabled && shouldRelock(since, SystemClock.elapsedRealtime(), s.relockMinutes)) locked = true
+        if (!lock.authInProgress && s.lockEnabled && shouldRelock(since, SystemClock.elapsedRealtime(), s.relockMinutes)) locked = true
+        lock.backgroundAt = null // checked once per return, so a later recreation does not count this trip again
     }
 
     override fun onStop() {
         super.onStop()
-        // boot counter, not the wall clock: changing the time in Settings must not skip the lock
-        if (!authInProgress) backgroundAt = SystemClock.elapsedRealtime()
+        // boot counter, not the wall clock: changing the time in Settings must not skip the lock.
+        // A recreation (night mode, font size) is not leaving the app.
+        if (!lock.authInProgress && !isChangingConfigurations) lock.backgroundAt = SystemClock.elapsedRealtime()
     }
+}
+
+/** Lock state of [MainActivity] that must survive a screen recreation but not the process. */
+class LockState : ViewModel() {
+    /** Cold start counts as locked (INV-BR-12). */
+    var locked by mutableStateOf(true)
+    var backgroundAt: Long? = null
+    var authInProgress = false
 }

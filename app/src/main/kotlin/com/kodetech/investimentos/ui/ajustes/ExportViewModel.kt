@@ -29,6 +29,7 @@ import com.kodetech.investimentos.importacao.B3Importer
 import com.kodetech.investimentos.importacao.B3Negociacao
 import com.kodetech.investimentos.importacao.B3Preview
 import com.kodetech.investimentos.importacao.B3Result
+import com.kodetech.investimentos.importacao.readAtMost
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -127,7 +128,9 @@ class ExportViewModel(private val app: InvestimentosApp) : ViewModel() {
     fun open(uri: Uri, passphrase: CharArray) = run {
         restoreError = null
         try {
-            val bytes = withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use { it.readBytes() } }
+            // a wrong pick (a video) is refused once past the limit instead of filling the memory
+            val bytes = withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use { it.readAtMost(MAX_BACKUP_BYTES) } }
+                ?: throw BackupException(RestoreError.Invalid)
             pending = withContext(Dispatchers.Default) { BackupCodec.fromJson(BackupCodec.decrypt(bytes, passphrase)) }
         } catch (e: BackupException) {
             restoreError = e.error
@@ -184,3 +187,6 @@ class ExportViewModel(private val app: InvestimentosApp) : ViewModel() {
 /** INV-BR-53: no backup in 30 days and there are entries. */
 fun backupDue(s: Settings, hasEntries: Boolean, nowMillis: Long): Boolean =
     hasEntries && nowMillis - s.lastBackupAt > java.time.Duration.ofDays(30).toMillis()
+
+/** Far above a real backup (years of entries and price history are a few MB). */
+const val MAX_BACKUP_BYTES = 100L * 1024 * 1024

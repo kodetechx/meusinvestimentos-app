@@ -15,6 +15,18 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.zip.ZipInputStream
 
+/** The whole stream, or null once it passes [limit] bytes (reading stops there, so a huge file cannot fill the memory). */
+fun InputStream.readAtMost(limit: Long): ByteArray? {
+    val out = ByteArrayOutputStream()
+    val buf = ByteArray(16 * 1024)
+    while (true) {
+        val n = read(buf)
+        if (n < 0) return out.toByteArray()
+        out.write(buf, 0, n)
+        if (out.size() > limit) return null
+    }
+}
+
 /** One buy or sell from the B3 "Negociação" extract (Área do Investidor). Fractional tickers are folded into the base. */
 data class B3Trade(val data: LocalDate, val tipo: EntryType, val codigo: String, val quantidade: BigDecimal, val preco: BigDecimal)
 
@@ -42,17 +54,19 @@ object B3Negociacao {
 
     fun read(input: InputStream): B3Extract {
         var shared: ByteArray? = null
-        val sheets = sortedMapOf<Int, ByteArray>()
+        // only the lowest-numbered sheet is kept: the extract has one, and a file with many cannot fill the memory
+        var firstSheet: ByteArray? = null
+        var sheetNo = Int.MAX_VALUE
         ZipInputStream(input).use { zip ->
             generateSequence { zip.nextEntry }.forEach { e ->
+                val no = Regex("xl/worksheets/sheet(\\d+)\\.xml").matchEntire(e.name)?.groupValues?.get(1)?.toIntOrNull()
                 when {
                     e.name == "xl/sharedStrings.xml" -> shared = zip.readCapped()
-                    e.name.matches(Regex("xl/worksheets/sheet(\\d+)\\.xml")) ->
-                        sheets[e.name.filter(Char::isDigit).toInt()] = zip.readCapped()
+                    no != null && no < sheetNo -> { firstSheet = zip.readCapped(); sheetNo = no }
                 }
             }
         }
-        val sheet = sheets.values.firstOrNull() ?: throw B3FormatException()
+        val sheet = firstSheet ?: throw B3FormatException()
         val rows = rows(sheet, shared?.let(::sharedStrings).orEmpty())
 
         val headerAt = rows.indexOfFirst { r -> r.values.any { norm(it.text) == Col.CODIGO.header } }
@@ -99,16 +113,7 @@ object B3Negociacao {
         if (c.numeric) c.text.toBigDecimalOrNull()?.toLong()?.let(EXCEL_EPOCH::plusDays)
         else runCatching { LocalDate.parse(c.text.trim(), BR_DATE) }.getOrNull()
 
-    private fun ZipInputStream.readCapped(): ByteArray {
-        val out = ByteArrayOutputStream()
-        val buf = ByteArray(16 * 1024)
-        while (true) {
-            val n = read(buf)
-            if (n < 0) return out.toByteArray()
-            out.write(buf, 0, n)
-            if (out.size() > MAX_PART) throw B3FormatException()
-        }
-    }
+    private fun ZipInputStream.readCapped(): ByteArray = readAtMost(MAX_PART) ?: throw B3FormatException()
 
     private fun parser(bytes: ByteArray): XmlPullParser =
         Xml.newPullParser().apply { setInput(bytes.inputStream(), null) } // DOCTYPE is not processed: no external entities

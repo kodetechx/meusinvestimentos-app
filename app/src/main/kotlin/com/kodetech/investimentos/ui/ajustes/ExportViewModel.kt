@@ -24,6 +24,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.kodetech.investimentos.domain.assets.AssetClass
+import com.kodetech.investimentos.importacao.B3Importer
+import com.kodetech.investimentos.importacao.B3Negociacao
+import com.kodetech.investimentos.importacao.B3Preview
+import com.kodetech.investimentos.importacao.B3Result
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -143,6 +148,35 @@ class ExportViewModel(private val app: InvestimentosApp) : ViewModel() {
     }
 
     fun cancelRestore() { pending = null }
+
+    // ---------- importar da B3 ----------
+
+    /** The read extract waiting for the user's confirmation, and the class chosen for each ticker. */
+    var b3 by mutableStateOf<B3Preview?>(null)
+        private set
+    var b3Classes by mutableStateOf<Map<String, AssetClass>>(emptyMap())
+    var b3Result by mutableStateOf<B3Result?>(null)
+
+    fun readB3(uri: Uri) = run {
+        val extract = try {
+            withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use(B3Negociacao::read) }
+        } catch (e: Exception) {
+            // not the B3 spreadsheet (or a damaged one): nothing is imported, and nothing about the file is logged
+            message = R.string.b3_invalido
+            return@run
+        }
+        val p = B3Importer(app.portfolio).preview(extract)
+        b3Classes = p.known + p.ask.associateWith { AssetClass.FII }
+        b3 = p
+    }
+
+    fun confirmB3() = run {
+        val p = b3 ?: return@run
+        b3Result = B3Importer(app.portfolio).import(p.extract, b3Classes, app.getString(R.string.b3_nota))
+        b3 = null
+    }
+
+    fun cancelB3() { b3 = null }
 
     fun markWarned() { viewModelScope.launch { app.settings.setExportWarned() } }
 }

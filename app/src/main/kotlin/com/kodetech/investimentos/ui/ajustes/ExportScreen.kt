@@ -1,6 +1,10 @@
 package com.kodetech.investimentos.ui.ajustes
 
 import com.kodetech.investimentos.ui.common.ButtonHeight
+import com.kodetech.investimentos.ui.common.actionButton
+import com.kodetech.investimentos.ui.label
+import com.kodetech.investimentos.domain.assets.AssetClass
+import com.kodetech.investimentos.importacao.B3Preview
 import androidx.compose.foundation.layout.heightIn
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +79,7 @@ fun ExportScreen(vm: ExportViewModel, settings: Settings, snackbar: SnackbarHost
     }
     var restoreUri by remember { mutableStateOf<android.net.Uri?>(null) }
     val restorePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { restoreUri = it }
+    val b3Picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { it?.let(vm::readB3) }
 
     val msg = vm.message?.let { stringResource(it) }
     LaunchedEffect(msg) { if (msg != null) { snackbar.showSnackbar(msg); vm.message = null } }
@@ -117,6 +123,30 @@ fun ExportScreen(vm: ExportViewModel, settings: Settings, snackbar: SnackbarHost
             Button(onClick = { askBackup = true }, Modifier.weight(1f).heightIn(min = ButtonHeight), enabled = !vm.busy) { Text(stringResource(R.string.bk_fazer)) }
             OutlinedButton(onClick = { restorePicker.launch(arrayOf("*/*")) }, Modifier.weight(1f).heightIn(min = ButtonHeight), enabled = !vm.busy) { Text(stringResource(R.string.bk_restaurar)) }
         }
+        HorizontalDivider()
+
+        Title(R.string.b3_titulo)
+        Text(stringResource(R.string.b3_explica), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.b3_privacidade), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onClick = { b3Picker.launch(arrayOf(XLSX, "application/octet-stream")) }, Modifier.actionButton(), enabled = !vm.busy) {
+            Text(stringResource(R.string.b3_escolher))
+        }
+    }
+
+    vm.b3?.let { p -> B3PreviewDialog(vm, p) }
+    vm.b3Result?.let { r ->
+        AlertDialog(
+            onDismissRequest = { vm.b3Result = null },
+            title = { Text(stringResource(R.string.b3_feito_titulo)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.b3_feito, r.imported, r.existing))
+                    if (r.refused.isNotEmpty()) Text(stringResource(R.string.b3_recusados, r.refused.joinToString(", ")))
+                    Text(stringResource(R.string.b3_apague_arquivo), style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { TextButton(onClick = { vm.b3Result = null }) { Text(stringResource(R.string.exp_entendi)) } },
+        )
     }
 
     warnThen?.let { action ->
@@ -160,6 +190,41 @@ fun ExportScreen(vm: ExportViewModel, settings: Settings, snackbar: SnackbarHost
         )
     }
 }
+
+private const val XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+/** What will be imported; a ticker ending in 11 that is not in the app yet asks for its class (FII, ETF or unit). */
+@Composable
+private fun B3PreviewDialog(vm: ExportViewModel, p: B3Preview) = AlertDialog(
+    onDismissRequest = vm::cancelB3,
+    title = { Text(stringResource(R.string.b3_confirmar_titulo)) },
+    text = {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (p.from != null && p.to != null) {
+                Text(stringResource(R.string.b3_resumo, p.compras, p.vendas, p.codigos.size, p.from.br(), p.to.br()))
+            } else Text(stringResource(R.string.b3_nada))
+            if (p.extract.ignored > 0) Text(stringResource(R.string.b3_ignoradas, p.extract.ignored), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.b3_sem_taxas), style = MaterialTheme.typography.bodySmall)
+            if (p.ask.isNotEmpty()) Text(stringResource(R.string.b3_qual_classe), style = MaterialTheme.typography.titleSmall)
+            p.ask.forEach { codigo ->
+                Text(codigo, style = MaterialTheme.typography.bodyLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(AssetClass.FII, AssetClass.ETF, AssetClass.ACOES).forEach { c ->
+                        FilterChip(
+                            selected = vm.b3Classes[codigo] == c,
+                            onClick = { vm.b3Classes = vm.b3Classes + (codigo to c) },
+                            label = { Text(stringResource(if (c == AssetClass.ACOES) R.string.b3_unit else c.label())) },
+                        )
+                    }
+                }
+            }
+        }
+    },
+    confirmButton = {
+        TextButton(onClick = vm::confirmB3, enabled = p.extract.trades.isNotEmpty() && !vm.busy) { Text(stringResource(R.string.b3_importar)) }
+    },
+    dismissButton = { TextButton(onClick = vm::cancelB3) { Text(stringResource(R.string.cancelar)) } },
+)
 
 @Composable
 private fun Title(res: Int) = Text(

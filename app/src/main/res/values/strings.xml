@@ -165,7 +165,7 @@
     <string name="rebloqueio_5">5 minutos</string>
     <string name="rebloqueio_15">15 minutos</string>
     <string name="aj_protecao_tela">Esconder telas em capturas e na lista de apps recentes</string>
-    <string name="aj_exportar">Exportar e backup</string>
+    <string name="aj_exportar">Exportar, importar e backup</string>
     <string name="aj_sobre">Sobre</string>
     <string name="versao">Versão %1$s</string>
 
@@ -302,7 +302,7 @@
     <string name="graf_resumo_cotacao">Fechamentos de %1$s a %2$s. Último %3$s. Preço médio %4$s.</string>
 
     <!-- P7 Exportar e backup -->
-    <string name="exp_titulo">Exportar e backup</string>
+    <string name="exp_titulo">Exportar, importar e backup</string>
     <string name="exp_nome_relatorio">Nome no relatório (opcional)</string>
     <string name="exp_relatorios">Relatórios em PDF</string>
     <string name="exp_rel_mes">Relatório do mês</string>
@@ -320,6 +320,25 @@
     <string name="exp_entendi">Entendi</string>
     <string name="exp_salvo">Arquivo salvo.</string>
     <string name="exp_erro">Não foi possível gerar o arquivo.</string>
+    <!-- Importar da B3 (extrato de Negociação da Área do Investidor) -->
+    <string name="b3_titulo">Importar da B3</string>
+    <string name="b3_explica">Traga suas compras e vendas de ações, FII, ETF e BDR de qualquer corretora. No site da B3, entre na Área do Investidor › Extratos › Negociação, escolha o período e baixe em Excel. Depois escolha o arquivo aqui.</string>
+    <string name="b3_privacidade">O arquivo é lido só no seu celular, sem internet. O app guarda apenas ativo, data, quantidade e preço; nome, CPF e conta do arquivo não são guardados.</string>
+    <string name="b3_escolher">Escolher extrato da B3</string>
+    <string name="b3_invalido">Este arquivo não é o extrato de Negociação da B3 em Excel. Nada foi importado.</string>
+    <string name="b3_confirmar_titulo">Importar este extrato?</string>
+    <string name="b3_resumo">%1$d compras e %2$d vendas de %3$d ativos, de %4$s a %5$s.</string>
+    <string name="b3_nada">O arquivo não tem compras nem vendas no mercado à vista.</string>
+    <string name="b3_ignoradas">%1$d linhas ignoradas (opções, termo, futuro ou linhas incompletas).</string>
+    <string name="b3_sem_taxas">Os valores entram sem as taxas da corretora. O que já estiver no app não é lançado de novo.</string>
+    <string name="b3_qual_classe">Qual é o tipo destes ativos?</string>
+    <string name="b3_unit">Unit (ações)</string>
+    <string name="b3_importar">Importar</string>
+    <string name="b3_feito_titulo">Extrato importado</string>
+    <string name="b3_feito">Lançamentos importados: %1$d. Já estavam no app: %2$d.</string>
+    <string name="b3_recusados">Não importados: vendas de %1$s sem compra registrada antes. Lance a compra mais antiga à mão e importe o arquivo de novo.</string>
+    <string name="b3_apague_arquivo">Agora você pode apagar o arquivo baixado da pasta Downloads.</string>
+    <string name="b3_nota">Importado da B3</string>
     <string name="bk_titulo">Backup</string>
     <string name="bk_fazer">Fazer backup</string>
     <string name="bk_restaurar">Restaurar backup</string>

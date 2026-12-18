@@ -5,7 +5,8 @@
      Source: docs/icon/icon.svg. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="56" android:scaleX="1.1" android:scaleY="1.1">
+    <group android:pivotX="54" android:pivotY="56" android:scaleX="1.1" android:scaleY="1.1"
+        android:translateX="-3.2" android:translateY="-5.3">
         <!-- body, with the slot and the eye cut out -->
         <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M30,58a24,17 0,1 0,48 0a24,17 0,1 0,-48 0z M46.8,43.5h10.4a1.8,1.8 0,0 1,0 3.6h-10.4a1.8,1.8 0,0 1,0 -3.6z M67.3,53a2.2,2.2 0,1 0,4.4 0a2.2,2.2 0,1 0,-4.4 0z" />
         <!-- snout, ear, legs -->

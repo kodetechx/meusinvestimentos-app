@@ -75,6 +75,9 @@ data class EntryForm(
             else -> listOf(EntryType.APLICACAO, EntryType.RESGATE, EntryType.AJUSTE_SALDO)
         }
 
+    /** INV-BR-78: Tesouro may carry its number of titles, so a sale removes that fraction. */
+    val asksTitulos: Boolean get() = classe == AssetClass.TESOURO && (tipo == EntryType.APLICACAO || tipo == EntryType.RESGATE)
+
     val showsCupom: Boolean get() = classe == AssetClass.TESOURO || classe == AssetClass.DEBENTURES_CRI_CRA
 
     /** Default total for a trade: quantidade × preço (INV-RF03 "total optional"). */
@@ -161,7 +164,7 @@ data class EntryForm(
             }
             else -> {
                 valorV = required(Field.VALOR, valor)?.money() ?: BigDecimal.ZERO
-                if (classe.family == Family.FUND && tipo != EntryType.AJUSTE_SALDO) qtdV = optional(Field.QUANTIDADE, quantidade)
+                if ((classe.family == Family.FUND && tipo != EntryType.AJUSTE_SALDO) || asksTitulos) qtdV = optional(Field.QUANTIDADE, quantidade)
             }
         }
         if (problems.isNotEmpty()) return BuildResult.Invalid(problems)

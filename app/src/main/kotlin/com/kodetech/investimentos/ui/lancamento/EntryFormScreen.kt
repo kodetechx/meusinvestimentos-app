@@ -229,6 +229,7 @@ private fun Form(vm: EntryFormViewModel, f: EntryForm, modifier: Modifier, onClo
             else -> {
                 Input(f.valor, { set(f.copy(valor = it)) }, R.string.campo_valor, err(Field.VALOR), decimal = true)
                 if (family == Family.FUND) Input(f.quantidade, { set(f.copy(quantidade = it)) }, R.string.campo_cotas, err(Field.QUANTIDADE), decimal = true)
+                if (f.asksTitulos) Input(f.quantidade, { set(f.copy(quantidade = it)) }, R.string.campo_titulos, err(Field.QUANTIDADE), decimal = true)
             }
         }
         Input(f.notes, { set(f.copy(notes = it)) }, R.string.campo_notas)

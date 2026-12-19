@@ -25,6 +25,8 @@ data class LotState(
     val proventos: BigDecimal = BigDecimal.ZERO,
     val custoBaixado: BigDecimal = BigDecimal.ZERO,
     val ajustadoEm: LocalDate? = null,
+    /** INV-BR-78: titles held when every application carried its quantity (Tesouro Direto); null otherwise. */
+    val titulos: BigDecimal? = null,
 )
 
 /** Value of a lot-based asset at a date, with honesty flags (INV-R9). */
@@ -62,16 +64,31 @@ class LotEngine(private val curve: Curve, private val order: WithdrawalOrder = W
             if (e.data.isAfter(at)) break
             val custos = e.custos ?: BigDecimal.ZERO
             s = when (e.tipo) {
-                EntryType.APLICACAO, EntryType.COMPRA ->
-                    s.copy(lots = s.lots + Lot(e.data, e.valor, e.valor + custos), custo = s.custo + e.valor + custos)
-                EntryType.RESGATE, EntryType.VENDA -> withdraw(s, e.valor, e.data)
+                EntryType.APLICACAO, EntryType.COMPRA -> s.copy(
+                    lots = s.lots + Lot(e.data, e.valor, e.valor + custos), custo = s.custo + e.valor + custos,
+                    titulos = e.quantidade?.let { q -> if (s.lots.isEmpty()) q else s.titulos?.plus(q) },
+                )
+                EntryType.RESGATE, EntryType.VENDA -> {
+                    val q = e.quantidade
+                    val held = s.titulos
+                    // INV-BR-78: a sale of titles removes that fraction of every lot, whatever the curve says it is worth
+                    if (q != null && held != null && held.signum() > 0) {
+                        val f = q.divide(held, MC).min(BigDecimal.ONE)
+                        val baixado = s.custo.multiply(f, MC)
+                        s.copy(
+                            lots = if (f.compareTo(BigDecimal.ONE) == 0) emptyList() else s.lots.map { scale(it, BigDecimal.ONE - f) },
+                            custo = s.custo - baixado, realizado = s.realizado + e.valor - baixado,
+                            custoBaixado = s.custoBaixado + baixado, titulos = (held - q).max(BigDecimal.ZERO),
+                        )
+                    } else withdraw(s, e.valor, e.data).copy(titulos = null)
+                }
                 EntryType.PROVENTO -> {
                     // INV-BR-28: a coupon lowers the curve value by the amount paid
                     val v = s.lots.sumOf { lotValue(it, e.data) }
                     val keep = if (v.signum() == 0) BigDecimal.ONE else BigDecimal.ONE - e.valor.divide(v, MC).min(BigDecimal.ONE)
                     s.copy(lots = s.lots.map { scale(it, keep) }, proventos = s.proventos + e.valor)
                 }
-                EntryType.AJUSTE_SALDO -> s.copy(lots = listOf(Lot(e.data, e.valor, s.custo)), ajustadoEm = e.data)
+                EntryType.AJUSTE_SALDO -> s.copy(lots = listOf(Lot(e.data, e.valor, s.custo)), ajustadoEm = e.data, titulos = null)
                 EntryType.EVENTO -> s
             }
         }
@@ -123,3 +140,6 @@ class LotEngine(private val curve: Curve, private val order: WithdrawalOrder = W
 }
 
 private fun <T> List<T>.sumOf(f: (T) -> BigDecimal): BigDecimal = fold(BigDecimal.ZERO) { a, x -> a.add(f(x), MC) }
+
+/** INV-BR-78: Tesouro titles held on [at], or null when the applications carry no quantity (value rule applies). */
+fun titlesHeld(entries: List<Entry>, at: LocalDate): BigDecimal? = LotEngine(FLAT_CURVE).valueAt(entries, at).state.titulos

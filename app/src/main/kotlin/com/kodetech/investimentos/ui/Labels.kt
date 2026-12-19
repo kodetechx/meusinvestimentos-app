@@ -40,6 +40,7 @@ import com.kodetech.investimentos.domain.entries.ProventoKind
 @StringRes fun AssetClass.units(): Int = when (this) {
     AssetClass.ACOES, AssetClass.BDR -> R.string.unidades_acoes
     AssetClass.FII, AssetClass.ETF, AssetClass.FUNDO -> R.string.unidades_cotas
+    AssetClass.TESOURO -> R.string.unidades_titulos
     else -> R.string.unidades_unidades
 }
 

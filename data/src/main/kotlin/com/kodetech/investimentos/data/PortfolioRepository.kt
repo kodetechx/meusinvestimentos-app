@@ -21,6 +21,7 @@ import com.kodetech.investimentos.domain.entries.Origem
 import com.kodetech.investimentos.domain.entries.ProventoKind
 import com.kodetech.investimentos.domain.entries.checkTimeline
 import com.kodetech.investimentos.domain.entries.validateEntry
+import com.kodetech.investimentos.domain.valuation.titlesHeld
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
@@ -59,9 +60,15 @@ class PortfolioRepository(private val db: AppDatabase, private val clock: Clock)
         // INV-BR-15: a withdrawal may not exceed the estimated value on its date (otherwise the excess shows as profit)
         if (e.tipo == EntryType.RESGATE && stored.method != ValuationMethod.MARKET_QUOTE) {
             val prior = db.entries().forAsset(stored.id).map { it.toDomain() }.filter { it.id != e.id && !it.data.isAfter(e.data) }
-            val available = Valuator(BusinessCalendar(), MarketRepository(db).current()).value(stored, prior, e.data).valor
-                .setScale(2, java.math.RoundingMode.HALF_EVEN)
-            if (e.valor > available) return@withTransaction SaveResult(EntryError.OverWithdrawn(available, e.data))
+            // INV-BR-78: a Tesouro sale of titles is checked in titles; its market price may be above the curve estimate
+            val held = if (stored.method == ValuationMethod.INDEXER_CURVE && e.quantidade != null) titlesHeld(prior, e.data) else null
+            if (held != null) {
+                if (e.quantidade!! > held) return@withTransaction SaveResult(EntryError.Oversold(held, e.data))
+            } else {
+                val available = Valuator(BusinessCalendar(), MarketRepository(db).current()).value(stored, prior, e.data).valor
+                    .setScale(2, java.math.RoundingMode.HALF_EVEN)
+                if (e.valor > available) return@withTransaction SaveResult(EntryError.OverWithdrawn(available, e.data))
+            }
         }
         // an edit that moves the entry to another asset must not break a sale of the old one
         val before = db.entries().byId(e.id)?.toDomain()

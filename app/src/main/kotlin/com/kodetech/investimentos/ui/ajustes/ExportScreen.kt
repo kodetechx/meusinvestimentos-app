@@ -5,6 +5,8 @@ import com.kodetech.investimentos.ui.common.actionButton
 import com.kodetech.investimentos.ui.label
 import com.kodetech.investimentos.domain.assets.AssetClass
 import com.kodetech.investimentos.importacao.B3Preview
+import com.kodetech.investimentos.importacao.B3Layout
+import com.kodetech.investimentos.domain.assets.Indexador
 import androidx.compose.foundation.layout.heightIn
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -141,7 +143,9 @@ fun ExportScreen(vm: ExportViewModel, settings: Settings, snackbar: SnackbarHost
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.b3_feito, r.imported, r.existing))
-                    if (r.refused.isNotEmpty()) Text(stringResource(R.string.b3_recusados, r.refused.joinToString(", ")))
+                    if (r.skipped.isNotEmpty()) Text(stringResource(R.string.b3_pulados, names(r.skipped)))
+                    if (r.refused.isNotEmpty()) Text(stringResource(R.string.b3_recusados, names(r.refused)))
+                    if (r.ignored > 0) Text(stringResource(R.string.b3_feito_ignorados, r.ignored))
                     Text(stringResource(R.string.b3_apague_arquivo), style = MaterialTheme.typography.bodySmall)
                 }
             },
@@ -193,17 +197,40 @@ fun ExportScreen(vm: ExportViewModel, settings: Settings, snackbar: SnackbarHost
 
 private const val XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
-/** What will be imported; a ticker ending in 11 that is not in the app yet asks for its class (FII, ETF or unit). */
+/**
+ * What will be imported (INV-BR-76): a ticker ending in 11 not in the app yet asks for its class; a new
+ * fixed-income product asks for its rate and maturity, or can be skipped (INV-BR-75).
+ */
 @Composable
 private fun B3PreviewDialog(vm: ExportViewModel, p: B3Preview) = AlertDialog(
     onDismissRequest = vm::cancelB3,
     title = { Text(stringResource(R.string.b3_confirmar_titulo)) },
     text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val x = p.extract
             if (p.from != null && p.to != null) {
-                Text(stringResource(R.string.b3_resumo, p.compras, p.vendas, p.codigos.size, p.from.br(), p.to.br()))
+                val parts = listOfNotNull(
+                    if (p.compras + p.vendas > 0) stringResource(R.string.b3_parte_bolsa, p.compras, p.vendas, p.codigos.size) else null,
+                    when {
+                        p.tesouroResgates > 0 -> stringResource(R.string.b3_parte_tesouro_resgates, p.tesouroAplicacoes, p.tesouroResgates)
+                        p.tesouroAplicacoes > 0 -> stringResource(R.string.b3_parte_tesouro, p.tesouroAplicacoes)
+                        else -> null
+                    },
+                    if (p.rendaFixaAplicacoes > 0) stringResource(R.string.b3_parte_renda_fixa, p.rendaFixaAplicacoes) else null,
+                    if (p.proventos > 0) stringResource(R.string.b3_parte_proventos, p.proventos) else null,
+                )
+                val layout = stringResource(if (x.layout == B3Layout.MOVIMENTACAO) R.string.b3_extrato_mov else R.string.b3_extrato_neg)
+                Text(stringResource(R.string.b3_resumo, layout, p.from.br(), p.to.br(), parts.joinToString("; ")))
             } else Text(stringResource(R.string.b3_nada))
-            if (p.extract.ignored > 0) Text(stringResource(R.string.b3_ignoradas, p.extract.ignored), style = MaterialTheme.typography.bodySmall)
+            val ignored = listOfNotNull(
+                if (x.transferencias > 0) stringResource(R.string.b3_ign_transferencias, x.transferencias) else null,
+                if (x.semValor > 0) stringResource(R.string.b3_ign_sem_valor, x.semValor) else null,
+                if (x.incompletas > 0) stringResource(
+                    if (x.layout == B3Layout.MOVIMENTACAO) R.string.b3_ign_ilegiveis else R.string.b3_ignoradas, x.incompletas,
+                ) else null,
+            ) + x.outros.map { (nome, n) -> stringResource(R.string.b3_ign_outro, n, nome) }
+            if (ignored.isNotEmpty()) Text(stringResource(R.string.b3_ignorados, ignored.joinToString("; ")), style = MaterialTheme.typography.bodySmall)
+            if (p.liquidacao) Text(stringResource(R.string.b3_liquidacao), style = MaterialTheme.typography.bodySmall)
             Text(stringResource(R.string.b3_sem_taxas), style = MaterialTheme.typography.bodySmall)
             if (p.ask.isNotEmpty()) Text(stringResource(R.string.b3_qual_classe), style = MaterialTheme.typography.titleSmall)
             p.ask.forEach { codigo ->
@@ -218,13 +245,49 @@ private fun B3PreviewDialog(vm: ExportViewModel, p: B3Preview) = AlertDialog(
                     }
                 }
             }
+            p.novas.forEach { (codigo, f) ->
+                val a = vm.b3Fixas.getValue(codigo)
+                fun set(n: ExportViewModel.B3Fixa) { vm.b3Fixas = vm.b3Fixas + (codigo to n) }
+                HorizontalDivider()
+                Text(stringResource(R.string.b3_taxa_titulo, f.nome), style = MaterialTheme.typography.titleSmall)
+                FilterChip(selected = a.pular, onClick = { set(a.copy(pular = !a.pular)) }, label = { Text(stringResource(R.string.b3_pular)) })
+                if (!a.pular) {
+                    // Tesouro's indexer comes from its name; a bank product's is chosen here
+                    if (f.classe != AssetClass.TESOURO) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Indexador.entries.forEach { i ->
+                            FilterChip(selected = a.indexador == i, onClick = { set(a.copy(indexador = i)) }, label = { Text(stringResource(i.label())) })
+                        }
+                    }
+                    val required = stringResource(R.string.erro_obrigatorio)
+                    Input(
+                        a.taxa, { set(a.copy(taxa = it)) },
+                        when (a.indexador) {
+                            Indexador.CDI -> R.string.campo_taxa_cdi
+                            Indexador.SELIC -> R.string.campo_taxa_selic
+                            Indexador.IPCA -> R.string.campo_taxa_ipca
+                            Indexador.PRE -> R.string.campo_taxa_pre
+                        },
+                        error = if (a.taxaValue == null && !(a.indexador == Indexador.SELIC && a.taxa.isBlank())) required else null,
+                        decimal = true,
+                    )
+                    DateInput(R.string.campo_vencimento, a.vencimento, { set(a.copy(vencimento = it)) }, max = null,
+                        error = if (a.vencimento == null) required else null)
+                }
+            }
         }
     },
     confirmButton = {
-        TextButton(onClick = vm::confirmB3, enabled = p.extract.trades.isNotEmpty() && !vm.busy) { Text(stringResource(R.string.b3_importar)) }
+        TextButton(
+            onClick = vm::confirmB3,
+            enabled = p.extract.trades.isNotEmpty() && !vm.busy && vm.b3Fixas.values.all { it.ok },
+        ) { Text(stringResource(R.string.b3_importar)) }
     },
     dismissButton = { TextButton(onClick = vm::cancelB3) { Text(stringResource(R.string.cancelar)) } },
 )
+
+/** INV-BR-77: names when there are few, a count otherwise. */
+@Composable
+private fun names(l: List<String>) = if (l.size <= 5) l.joinToString(", ") else stringResource(R.string.b3_n_ativos, l.size)
 
 @Composable
 private fun Title(res: Int) = Text(

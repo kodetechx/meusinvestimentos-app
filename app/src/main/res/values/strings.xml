@@ -108,6 +108,7 @@
     <string name="campo_valor_recebido">Valor recebido (R$)</string>
     <string name="campo_saldo">Saldo informado pelo banco (R$)</string>
     <string name="campo_cotas">Cotas (opcional)</string>
+    <string name="campo_titulos">Títulos (opcional)</string>
     <string name="campo_tipo_provento">Tipo de provento</string>
     <string name="campo_tipo_evento">Tipo de evento</string>
     <string name="campo_de">De</string>
@@ -133,6 +134,7 @@
     <string name="unidades_cotas">cotas</string>
     <string name="unidades_acoes">ações</string>
     <string name="unidades_unidades">unidades</string>
+    <string name="unidades_titulos">títulos</string>
 
     <!-- History (§10.11) -->
     <string name="buscar_ativo">Buscar por ativo</string>
@@ -322,14 +324,14 @@
     <string name="exp_erro">Não foi possível gerar o arquivo.</string>
     <!-- Importar da B3 (extrato de Negociação da Área do Investidor) -->
     <string name="b3_titulo">Importar da B3</string>
-    <string name="b3_explica">Traga suas compras e vendas de ações, FII, ETF e BDR de qualquer corretora. No site da B3, entre na Área do Investidor › Extratos › Negociação, escolha o período e baixe em Excel. Depois escolha o arquivo aqui.</string>
+    <string name="b3_explica">Traga suas operações de qualquer corretora. No site da B3, entre na Área do Investidor › Extratos, escolha Movimentação (compras, vendas, Tesouro, renda fixa e proventos) ou Negociação (só compras e vendas, na data do negócio), escolha o período e baixe em Excel. Depois escolha o arquivo aqui.</string>
     <string name="b3_privacidade">O arquivo é lido só no seu celular, sem internet. O app guarda apenas ativo, data, quantidade e preço; nome, CPF e conta do arquivo não são guardados.</string>
     <string name="b3_escolher">Escolher extrato da B3</string>
-    <string name="b3_invalido">Este arquivo não é o extrato de Negociação da B3 em Excel. Nada foi importado.</string>
+    <string name="b3_invalido">Este arquivo não é um extrato de Movimentação ou de Negociação da B3 em Excel. Nada foi importado.</string>
     <string name="b3_confirmar_titulo">Importar este extrato?</string>
-    <string name="b3_resumo">%1$d compras e %2$d vendas de %3$d ativos, de %4$s a %5$s.</string>
-    <string name="b3_nada">O arquivo não tem compras nem vendas no mercado à vista.</string>
-    <string name="b3_ignoradas">%1$d linhas ignoradas (opções, termo, futuro ou linhas incompletas).</string>
+    <string name="b3_resumo">%1$s · de %2$s a %3$s: %4$s.</string>
+    <string name="b3_nada">O arquivo não tem operações que o app consiga importar.</string>
+    <string name="b3_ignoradas">%1$d linhas de opções, termo, futuro ou incompletas</string>
     <string name="b3_sem_taxas">Os valores entram sem as taxas da corretora. O que já estiver no app não é lançado de novo.</string>
     <string name="b3_qual_classe">Qual é o tipo destes ativos?</string>
     <string name="b3_unit">Unit (ações)</string>
@@ -339,6 +341,24 @@
     <string name="b3_recusados">Não importados: vendas de %1$s sem compra registrada antes. Lance a compra mais antiga à mão e importe o arquivo de novo.</string>
     <string name="b3_apague_arquivo">Agora você pode apagar o arquivo baixado da pasta Downloads.</string>
     <string name="b3_nota">Importado da B3</string>
+    <string name="b3_extrato_mov">Extrato de Movimentação</string>
+    <string name="b3_extrato_neg">Extrato de Negociação</string>
+    <string name="b3_parte_bolsa">%1$d compras e %2$d vendas de %3$d ativos da bolsa</string>
+    <string name="b3_parte_tesouro">%1$d aplicações em Tesouro Direto</string>
+    <string name="b3_parte_tesouro_resgates">%1$d aplicações e %2$d resgates em Tesouro Direto</string>
+    <string name="b3_parte_renda_fixa">%1$d aplicações em renda fixa</string>
+    <string name="b3_parte_proventos">%1$d proventos</string>
+    <string name="b3_ignorados">Ignorados: %1$s.</string>
+    <string name="b3_ign_transferencias">%1$d transferências entre corretoras (não mudam sua posição)</string>
+    <string name="b3_ign_sem_valor">%1$d sem valor no arquivo</string>
+    <string name="b3_ign_ilegiveis">%1$d linhas que não puderam ser lidas</string>
+    <string name="b3_ign_outro">%1$d × %2$s — lance à mão se precisar</string>
+    <string name="b3_liquidacao">As compras e vendas entram na data de liquidação (normalmente 2 dias úteis depois do negócio). Para usar a data do negócio, importe o extrato de Negociação.</string>
+    <string name="b3_taxa_titulo">Qual é a taxa de %1$s?</string>
+    <string name="b3_pular">Pular este ativo</string>
+    <string name="b3_pulados">Não importados porque você pulou: %1$s.</string>
+    <string name="b3_feito_ignorados">Linhas do arquivo não importadas: %1$d.</string>
+    <string name="b3_n_ativos">%1$d ativos</string>
     <string name="bk_titulo">Backup</string>
     <string name="bk_fazer">Fazer backup</string>
     <string name="bk_restaurar">Restaurar backup</string>

@@ -86,7 +86,7 @@ An individual in Brazil, beginner to intermediate, who invests in CDB, Tesouro D
 
 ### 2.4 Out of Scope for v1.0 (future work in §17)
 
-Any bank, broker, B3 Área do Investidor or Open Finance integration (D3); importing brokerage notes or statements; income tax calculation and the annual report; real-time (tick-by-tick) quotes; investment recommendations; buying or selling through the app; push notifications; iOS, web, and tablet-specific layouts; assets quoted in foreign currency (except as "Outro" with manual value, `[INV-OQ-7]`); multiple portfolios or users; cloud sync.
+Any bank, broker, B3 Área do Investidor or Open Finance integration (D3); importing brokerage notes (PDF) or bank statements (the B3 Área do Investidor Excel extracts chosen by the user are in scope, D12, §10.18); income tax calculation and the annual report; real-time (tick-by-tick) quotes; investment recommendations; buying or selling through the app; push notifications; iOS, web, and tablet-specific layouts; assets quoted in foreign currency (except as "Outro" with manual value, `[INV-OQ-7]`); multiple portfolios or users; cloud sync.
 
 ---
 
@@ -670,6 +670,18 @@ Removed on 17/12/2026 by the owner: the web panel the earlier draft described ne
 ### 10.17 Notices
 
 - `INV-BR-60`: The help screen and every PDF carry: "Este app não faz recomendação de investimento. Valores de renda fixa, poupança e fundos são estimativas brutas, antes de impostos e taxas. Cotações da bolsa podem ter atraso." The first line of each fixed-income value says "estimado".
+
+### 10.18 Import from the B3 Área do Investidor Extracts (`INV-RF17`)
+
+Added on 18/12/2026 by addendum v1.0.1 (`MeusInvestimentos_Android_Specification_v1.0.1_B3Movimentacao_Addendum.md`, rev. 2), which holds the full text.
+
+- **D12:** the app reads the two Excel extracts the user downloads from the B3 Área do Investidor, **Negociação** (buys and sells by trade date, since v0.3.0) and **Movimentação** (trades by settlement date, Tesouro Direto, bank fixed income, income), chosen in **Ajustes › Exportar, importar e backup › Importar da B3**. Read on the phone, no login, no network; name, CPF, account and institution are never stored (D3, D8 unchanged).
+- `INV-BR-67`: the layout is recognized by its header ("Código de Negociação", or "Entrada/Saída" + "Movimentação" + "Produto"); columns are found by name. Anything else is refused and nothing is imported.
+- `INV-BR-68`–`INV-BR-70`: Movimentação cells ("-" is no value), product → asset (ticker, Tesouro title, CDB/LC/LCI/LCA/CRI/CRA/debênture code) and the mapped movements: "Transferência - Liquidação" → buy/sell; Tesouro "Compra"/"Venda" → application/withdrawal with titles; "APLICAÇÃO" → application; "Rendimento" → income. Custody transfers create nothing.
+- `INV-BR-71`–`INV-BR-74`: settlement-date notice; no duplicates across files, layouts or hand-typed entries (trades: same quantity and price within 3 business days; others: same date and value); date order with buys first; ignored rows counted and named.
+- `INV-BR-75`–`INV-BR-77`: a new fixed-income product asks for its rate and maturity or can be skipped; preview and result texts.
+- `INV-BR-78`: Tesouro positions follow the number of titles when the entries carry it; a sale is checked in titles and the last title closes the asset.
+- `INV-R16`: movement names not seen in a real B3 file are never mapped; they are listed as ignored (`[INV-OQ-20]`).
 
 ---
 

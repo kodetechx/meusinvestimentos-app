@@ -24,7 +24,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.kodetech.investimentos.domain.assets.Asset
 import com.kodetech.investimentos.domain.assets.AssetClass
+import com.kodetech.investimentos.domain.assets.Indexador
+import com.kodetech.investimentos.domain.money.parseDecimalBr
+import java.math.BigDecimal
+import java.util.UUID
 import com.kodetech.investimentos.importacao.B3Importer
 import com.kodetech.investimentos.importacao.B3Negociacao
 import com.kodetech.investimentos.importacao.B3Preview
@@ -154,28 +159,47 @@ class ExportViewModel(private val app: InvestimentosApp) : ViewModel() {
 
     // ---------- importar da B3 ----------
 
-    /** The read extract waiting for the user's confirmation, and the class chosen for each ticker. */
+    /** The answer for one new fixed-income product (INV-BR-75): rate and maturity as typed, or skipped. */
+    data class B3Fixa(val indexador: Indexador, val taxa: String, val vencimento: LocalDate?, val pular: Boolean = false) {
+        // same rule as the manual form (INV-BR-16): a rate is required except Selic's spread; a maturity always
+        val taxaValue: BigDecimal? get() = parseDecimalBr(taxa)?.takeIf { it.signum() >= 0 }
+        val ok: Boolean get() = pular || (vencimento != null && (taxaValue != null || indexador == Indexador.SELIC && taxa.isBlank()))
+    }
+
+    /** The read extract waiting for the user's confirmation, the class chosen for each ticker and each fixed-income answer. */
     var b3 by mutableStateOf<B3Preview?>(null)
         private set
     var b3Classes by mutableStateOf<Map<String, AssetClass>>(emptyMap())
+    var b3Fixas by mutableStateOf<Map<String, B3Fixa>>(emptyMap())
     var b3Result by mutableStateOf<B3Result?>(null)
 
     fun readB3(uri: Uri) = run {
         val extract = try {
             withContext(Dispatchers.IO) { app.contentResolver.openInputStream(uri)!!.use(B3Negociacao::read) }
         } catch (e: Exception) {
-            // not the B3 spreadsheet (or a damaged one): nothing is imported, and nothing about the file is logged
+            // not a B3 spreadsheet (or a damaged one): nothing is imported, and nothing about the file is logged
             message = R.string.b3_invalido
             return@run
         }
         val p = B3Importer(app.portfolio).preview(extract)
         b3Classes = p.known + p.ask.associateWith { AssetClass.FII }
+        b3Fixas = p.novas.mapValues { (_, f) ->
+            val idx = f.indexador ?: Indexador.CDI
+            B3Fixa(idx, if (f.classe == AssetClass.TESOURO && idx == Indexador.SELIC) "0,0000" else "", null)
+        }
         b3 = p
     }
 
     fun confirmB3() = run {
         val p = b3 ?: return@run
-        b3Result = B3Importer(app.portfolio).import(p.extract, b3Classes, app.getString(R.string.b3_nota))
+        val fixas = p.novas.mapValues { (codigo, f) ->
+            val a = b3Fixas.getValue(codigo)
+            if (a.pular) null else Asset(
+                id = UUID.randomUUID().toString(), classe = f.classe, nome = f.nome, codigo = codigo,
+                indexador = a.indexador, taxa = a.taxaValue, vencimento = a.vencimento, cupom = f.cupom,
+            )
+        }
+        b3Result = B3Importer(app.portfolio).import(p.extract, b3Classes, app.getString(R.string.b3_nota), fixas)
         b3 = null
     }
 

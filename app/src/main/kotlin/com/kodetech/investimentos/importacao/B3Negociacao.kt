@@ -2,8 +2,11 @@ package com.kodetech.investimentos.importacao
 
 import android.util.Xml
 import com.kodetech.investimentos.domain.assets.AssetClass
+import com.kodetech.investimentos.domain.assets.Cupom
+import com.kodetech.investimentos.domain.assets.Indexador
 import com.kodetech.investimentos.domain.assets.normalizeTicker
 import com.kodetech.investimentos.domain.entries.EntryType
+import com.kodetech.investimentos.domain.entries.ProventoKind
 import com.kodetech.investimentos.domain.money.parseDecimalBr
 import com.kodetech.investimentos.domain.portfolio.b3QuoteTicker
 import org.xmlpull.v1.XmlPullParser
@@ -27,27 +30,65 @@ fun InputStream.readAtMost(limit: Long): ByteArray? {
     }
 }
 
-/** One buy or sell from the B3 "Negociação" extract (Área do Investidor). Fractional tickers are folded into the base. */
-data class B3Trade(val data: LocalDate, val tipo: EntryType, val codigo: String, val quantidade: BigDecimal, val preco: BigDecimal)
+/**
+ * One row of a B3 extract that becomes an entry. Listed trades (both layouts) carry quantity and price; [valor]
+ * is the file's amount (Movimentação) or quantity × price (Negociação). [fixa] is set for Tesouro and bank-issued
+ * fixed income (Movimentação only); null means a listed instrument whose class comes from the ticker or the user.
+ */
+data class B3Trade(
+    val data: LocalDate,
+    val tipo: EntryType,
+    val codigo: String,
+    val quantidade: BigDecimal?,
+    val preco: BigDecimal?,
+    val valor: BigDecimal = quantidade!! * preco!!,
+    val fixa: B3RendaFixa? = null,
+    val provento: ProventoKind? = null,
+)
 
-/** [ignored]: rows that are not a spot buy or sell (options, forward, futures) or that could not be read. */
-data class B3Extract(val trades: List<B3Trade>, val ignored: Int)
+/** A fixed-income product named in the file; its rate and maturity are asked in the preview (INV-BR-75). */
+data class B3RendaFixa(val classe: AssetClass, val nome: String, val indexador: Indexador? = null, val ano: Int? = null, val cupom: Cupom = Cupom.NONE)
 
-/** The file is not the B3 "Negociação" spreadsheet (or its layout changed): nothing is imported. */
+enum class B3Layout { NEGOCIACAO, MOVIMENTACAO }
+
+/**
+ * INV-BR-74: what was not imported, counted and named. [incompletas]: Negociação rows that are not a spot buy or sell
+ * (options, forward, futures) and rows that could not be read; [semValor]: Movimentação rows with "-" where a value is
+ * needed; [transferencias]: custody moves between brokers; [outros]: B3 movement name (or unknown product) → rows.
+ */
+data class B3Extract(
+    val trades: List<B3Trade>,
+    val incompletas: Int = 0,
+    val layout: B3Layout = B3Layout.NEGOCIACAO,
+    val transferencias: Int = 0,
+    val semValor: Int = 0,
+    val outros: Map<String, Int> = emptyMap(),
+) {
+    val ignored: Int get() = incompletas + transferencias + semValor + outros.values.sum()
+}
+
+/** The file is neither B3 extract (or its layout changed): nothing is imported. */
 class B3FormatException : Exception()
 
 /**
- * Reads the .xlsx the investor downloads from the Área do Investidor. Only the trade columns are read; the name,
- * CPF or account the file may carry are never kept. Parsed on the phone, without network (LGPD: no data leaves it).
+ * Reads the .xlsx the investor downloads from the Área do Investidor, "Negociação" or "Movimentação" (INV-BR-67),
+ * recognized by its header. Only the operation columns are read; the name, CPF, account or institution the file may
+ * carry are never kept. Parsed on the phone, without network (LGPD: no data leaves it).
  */
 object B3Negociacao {
     private const val MAX_PART = 20L * 1024 * 1024 // a zip bomb is refused instead of filling the memory
     private val BR_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     private val EXCEL_EPOCH = LocalDate.of(1899, 12, 30)
+    private val TICKER = Regex("^[A-Z]{4}[0-9]{1,2}F?$")
 
     private enum class Col(val header: String) {
         DATA("data do negocio"), TIPO("tipo de movimentacao"), MERCADO("mercado"),
         CODIGO("codigo de negociacao"), QUANTIDADE("quantidade"), PRECO("preco"),
+    }
+
+    private enum class Mov(val header: String) {
+        ES("entrada/saida"), DATA("data"), TIPO("movimentacao"), PRODUTO("produto"),
+        QUANTIDADE("quantidade"), PRECO("preco unitario"), VALOR("valor da operacao"),
     }
 
     private data class Cell(val text: String, val numeric: Boolean)
@@ -69,8 +110,16 @@ object B3Negociacao {
         val sheet = firstSheet ?: throw B3FormatException()
         val rows = rows(sheet, shared?.let(::sharedStrings).orEmpty())
 
-        val headerAt = rows.indexOfFirst { r -> r.values.any { norm(it.text) == Col.CODIGO.header } }
-        if (headerAt < 0) throw B3FormatException()
+        // INV-BR-67: the first header row found decides the layout; columns are found by name, never by position
+        for ((i, r) in rows.withIndex()) {
+            val names = r.values.map { norm(it.text) }.toSet()
+            if (Col.CODIGO.header in names) return readNegociacao(rows, i)
+            if (Mov.ES.header in names && Mov.TIPO.header in names && Mov.PRODUTO.header in names) return readMovimentacao(rows, i)
+        }
+        throw B3FormatException()
+    }
+
+    private fun readNegociacao(rows: List<Map<Int, Cell>>, headerAt: Int): B3Extract {
         val cols = rows[headerAt].entries.associate { (i, c) -> norm(c.text) to i }
         val at = Col.entries.associateWith { cols[it.header] }
         if (Col.entries.any { it != Col.MERCADO && at[it] == null }) throw B3FormatException()
@@ -97,6 +146,83 @@ object B3Negociacao {
         return B3Extract(trades, ignored)
     }
 
+    /** INV-BR-68/-70: only the movement names seen in a real B3 file are mapped (INV-R16); the rest is counted. */
+    private fun readMovimentacao(rows: List<Map<Int, Cell>>, headerAt: Int): B3Extract {
+        val cols = rows[headerAt].entries.associate { (i, c) -> norm(c.text) to i }
+        val at = Mov.entries.associateWith { cols[it.header] ?: throw B3FormatException() }
+
+        val trades = mutableListOf<B3Trade>()
+        var incompletas = 0
+        var transferencias = 0
+        var semValor = 0
+        val outros = linkedMapOf<String, Int>()
+        var seen = 0
+        for (r in rows.drop(headerAt + 1)) {
+            fun cell(c: Mov) = r[at.getValue(c)]
+            val movText = cell(Mov.TIPO)?.text?.trim().orEmpty()
+            val prodText = cell(Mov.PRODUTO)?.text?.trim().orEmpty()
+            if (movText.isEmpty() && prodText.isEmpty()) continue // blank or total line
+            seen++
+            val mov = norm(movText)
+            if (mov.startsWith("transferencia") && mov != "transferencia - liquidacao") { transferencias++; continue }
+            val credito = when (cell(Mov.ES)?.text?.let(::norm)) { "credito" -> true; "debito" -> false; else -> null }
+            val product = product(prodText)
+            val fixa = product?.second
+            val tesouro = fixa?.classe == AssetClass.TESOURO
+            val tipo = when {
+                product == null -> null
+                mov == "transferencia - liquidacao" && fixa == null -> when (credito) { true -> EntryType.COMPRA; false -> EntryType.VENDA; null -> null }
+                mov == "compra" && tesouro && credito == true -> EntryType.APLICACAO
+                mov == "venda" && tesouro && credito == false -> EntryType.RESGATE
+                mov == "aplicacao" && fixa != null && !tesouro && credito == true -> EntryType.APLICACAO
+                mov == "rendimento" && fixa == null && credito == true -> EntryType.PROVENTO
+                else -> null
+            }
+            if (tipo == null) { outros.merge(if (product == null) prodText else movText, 1, Int::plus); continue }
+            val data = cell(Mov.DATA)?.let(::date)
+            if (data == null) { incompletas++; continue }
+            val valor = cell(Mov.VALOR)?.let(::amount)
+            val qtd = cell(Mov.QUANTIDADE)?.let(::amount)
+            val preco = cell(Mov.PRECO)?.let(::amount)
+            val withUnits = fixa == null && tipo != EntryType.PROVENTO || tesouro // trades and Tesouro keep quantity and price
+            if (valor == null || withUnits && (qtd == null || preco == null)) { semValor++; continue }
+            trades += B3Trade(
+                data, tipo, product!!.first, if (withUnits) qtd else null, if (withUnits) preco else null, valor, fixa,
+                if (tipo == EntryType.PROVENTO) ProventoKind.RENDIMENTO else null,
+            )
+        }
+        if (seen == 0) throw B3FormatException()
+        return B3Extract(trades, incompletas, B3Layout.MOVIMENTACAO, transferencias, semValor, outros)
+    }
+
+    /** INV-BR-69: "Produto" → (code, fixed-income description or null for a listed instrument); null when unknown. */
+    fun product(text: String): Pair<String, B3RendaFixa?>? {
+        val head = normalizeTicker(text.substringBefore(" - "))
+        if (TICKER.matches(head)) return b3QuoteTicker(head) to null
+        val n = norm(text)
+        if (n.startsWith("tesouro ")) {
+            val indexador = when {
+                "selic" in n -> Indexador.SELIC
+                "ipca" in n || "renda+" in n || "educa+" in n -> Indexador.IPCA
+                "prefixado" in n -> Indexador.PRE
+                else -> return null
+            }
+            val ano = Regex("\\b(\\d{4})\\b").find(n)?.groupValues?.get(1)?.toInt()
+            val cupom = if ("juros semestrais" in n) Cupom.SEMIANNUAL else Cupom.NONE
+            // same code the manual form gives a Tesouro title, so an asset typed by hand is found
+            return normalizeTicker(text) to B3RendaFixa(AssetClass.TESOURO, text.trim(), indexador, ano, cupom)
+        }
+        if (" - " !in text) return null
+        val classe = when (head) {
+            "CDB", "LC" -> AssetClass.CDB_LC
+            "LCI", "LCA" -> AssetClass.LCI_LCA
+            "CRI", "CRA", "DEB", "DEBENTURE" -> AssetClass.DEBENTURES_CRI_CRA
+            else -> return null
+        }
+        val code = normalizeTicker(text.substringAfter(" - "))
+        return if (code.isEmpty()) null else code to B3RendaFixa(classe, code)
+    }
+
     /** Class from the ticker's suffix; null for "11" (FII, ETF or unit: the user says which). */
     fun guessClass(codigo: String): AssetClass? = when {
         Regex("^[A-Z]{4}3[2-5]$").matches(codigo) -> AssetClass.BDR
@@ -106,8 +232,13 @@ object B3Negociacao {
 
     private fun norm(s: String) = Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").trim().lowercase()
 
-    // numeric cells hold "1234.5"; text cells are pt-BR ("1.234,50", "R$ 30,50")
-    private fun number(c: Cell): BigDecimal? = if (c.numeric) c.text.toBigDecimalOrNull() else parseDecimalBr(c.text)
+    // numeric cells hold "1234.5" (a binary double like "0.080000000000000002" is cut to its shortest form);
+    // text cells are pt-BR ("1.234,50", "R$ 30,50")
+    private fun number(c: Cell): BigDecimal? =
+        if (c.numeric) c.text.toBigDecimalOrNull()?.let { if (it.scale() > 10) it.toDouble().toBigDecimal() else it } else parseDecimalBr(c.text)
+
+    /** INV-BR-68: "-" or blank is no value, never zero. */
+    private fun amount(c: Cell): BigDecimal? = if (c.text.trim() == "-") null else number(c)
 
     private fun date(c: Cell): LocalDate? =
         if (c.numeric) c.text.toBigDecimalOrNull()?.toLong()?.let(EXCEL_EPOCH::plusDays)

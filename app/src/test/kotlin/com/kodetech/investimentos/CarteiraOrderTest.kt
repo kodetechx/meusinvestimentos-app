@@ -1,5 +1,8 @@
 package com.kodetech.investimentos
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.unit.dp
@@ -65,6 +68,18 @@ class CarteiraOrderTest {
             up()
         }
         assertEquals(listOf(INDICADORES, EVOLUCAO, RESUMO, ALOCACAO_TIPO, ALOCACAO_CLASSE), saved)
+    }
+
+    @Test fun `a second drag after the order came back from the settings still moves the rows`() {
+        // the screen gets the saved order back, as the shell does through the settings
+        var order by mutableStateOf<List<CarteiraSection>>(CarteiraSection.entries)
+        rule.setContent { InvestimentosTheme { CarteiraScreen(state, order = order, organizing = true, onOrder = { order = it }) } }
+        rule.onNodeWithText("Resumo").performTouchInput { down(center); moveBy(Offset(0f, 72.dp.toPx())); up() }
+        rule.waitForIdle()
+        rule.onNodeWithText("Alocação por classe").performCustomAccessibilityActionWithLabel("Mover para cima")
+        rule.onNodeWithText("Evolução do patrimônio").performTouchInput { down(center); moveBy(Offset(0f, -72.dp.toPx())); moveBy(Offset(0f, -72.dp.toPx())); up() }
+        rule.waitForIdle()
+        assertEquals(listOf(EVOLUCAO, INDICADORES, RESUMO, ALOCACAO_CLASSE, ALOCACAO_TIPO), order)
     }
 
     @Test fun `TalkBack moves a section with Mover para baixo and Mover para cima`() {

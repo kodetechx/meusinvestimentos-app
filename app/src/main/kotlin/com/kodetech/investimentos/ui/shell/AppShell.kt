@@ -238,7 +238,7 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
 
     // the lápis on Carteira: its sections become a list to drag; leaving the tab locks it again
     var organizing by rememberSaveable { mutableStateOf(false) }
-    if (tab != Tab.CARTEIRA) organizing = false
+    if (tab != Tab.CARTEIRA || portfolio?.open?.isEmpty() == true) organizing = false
 
     Scaffold(
         topBar = {

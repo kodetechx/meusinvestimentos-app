@@ -101,6 +101,8 @@ class ScreenshotTest {
 
     @Test fun `carteira organizer`() = shoot("carteira_organizar") { CarteiraScreen(seeded, organizing = true) }
 
+    @Test fun `carteira organizer at 200% font`() = shoot("carteira_organizar_fonte200", 2f) { CarteiraScreen(seeded, organizing = true) }
+
     @Test fun `INV-T-P6-02 asset price chart`() =
         shoot("P6_detalhe_PETR4", ready = "Cotação") { AssetDetailScreen(seeded, "d-petr4", {}, { _, _ -> }, {}, {}) }
 

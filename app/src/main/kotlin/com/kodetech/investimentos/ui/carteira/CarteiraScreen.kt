@@ -77,7 +77,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.zIndex
-import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.layout.onSizeChanged
 
 /** The parts of Carteira the user can put in any order (lápis in the top bar). */
 enum class CarteiraSection(val title: Int) {
@@ -251,12 +255,16 @@ private fun AlocacaoClasse(st: PortfolioState) {
 @Composable
 private fun SectionOrganizer(order: List<CarteiraSection>, onOrder: (List<CarteiraSection>) -> Unit) {
     val t = LocalTokens.current
-    var items by remember(order) { mutableStateOf(order) }
+    // one state for the whole session: the drag handlers below are created once and must keep seeing the same list
+    var items by remember { mutableStateOf(order) }
     var dragging by remember { mutableStateOf<CarteiraSection?>(null) }
     var offset by remember { mutableFloatStateOf(0f) }
-    val rowHeight = 64.dp
+    LaunchedEffect(order) { if (dragging == null) items = order }
+    val save by rememberUpdatedState(onOrder)
+    // measured, not fixed: at a large font a title wraps and the row grows
+    val heights = remember { mutableStateMapOf<CarteiraSection, Int>() }
     val gap = 8.dp
-    val step = with(LocalDensity.current) { (rowHeight + gap).toPx() }
+    val gapPx = with(LocalDensity.current) { gap.toPx() }
     val up = stringResource(R.string.org_subir)
     val down = stringResource(R.string.org_descer)
     fun move(from: Int, to: Int) {
@@ -270,7 +278,8 @@ private fun SectionOrganizer(order: List<CarteiraSection>, onOrder: (List<Cartei
                 val lifted = dragging == section
                 val elevation by animateDpAsState(if (lifted) 8.dp else 0.dp, label = "lift")
                 Row(
-                    Modifier.fillMaxWidth().height(rowHeight)
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                        .onSizeChanged { heights[section] = it.height }
                         .zIndex(if (lifted) 1f else 0f)
                         .graphicsLayer { translationY = if (lifted) offset else 0f }
                         .shadow(elevation, RoundedCornerShape(12.dp))
@@ -280,14 +289,21 @@ private fun SectionOrganizer(order: List<CarteiraSection>, onOrder: (List<Cartei
                         .pointerInput(section) {
                             detectDragGestures(
                                 onDragStart = { dragging = section; offset = 0f },
-                                onDragEnd = { dragging = null; offset = 0f; onOrder(items) },
-                                onDragCancel = { dragging = null; offset = 0f; onOrder(items) },
+                                onDragEnd = { dragging = null; offset = 0f; save(items) },
+                                onDragCancel = { dragging = null; offset = 0f; save(items) },
                             ) { change, amount ->
                                 change.consume()
                                 offset += amount.y
-                                val from = items.indexOf(section)
-                                val to = (from + (offset / step).roundToInt()).coerceIn(0, items.lastIndex)
-                                if (to != from) { move(from, to); offset -= (to - from) * step }
+                                // past half of the neighbour, swap; the row's new place absorbs that distance
+                                while (true) {
+                                    val i = items.indexOf(section)
+                                    val next = if (offset > 0) i + 1 else i - 1
+                                    if (next !in items.indices) break
+                                    val span = (heights[items[next]] ?: 0) + gapPx
+                                    if (kotlin.math.abs(offset) <= span / 2) break
+                                    move(i, next)
+                                    offset -= if (offset > 0) span else -span
+                                }
                             }
                         }
                         .semantics(mergeDescendants = true) {

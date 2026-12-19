@@ -1,5 +1,16 @@
 package com.kodetech.investimentos.ui.charts
 
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.drawscope.clipRect
+import com.kodetech.investimentos.ui.common.Motion
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
@@ -8,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -81,7 +93,8 @@ fun ChartFrame(title: String, summary: String, table: List<List<String>>, modifi
             Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             toggle(Modifier)
         }
-        if (asTable) {
+        androidx.compose.animation.Crossfade(asTable, animationSpec = tween(Motion.TAP_MS), label = "table") { asTable ->
+        if (asTable) Column {
             table.forEachIndexed { i, row ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                     row.forEachIndexed { j, cell ->
@@ -96,6 +109,7 @@ fun ChartFrame(title: String, summary: String, table: List<List<String>>, modifi
             }
         } else {
             Column(Modifier.semantics(mergeDescendants = true) { contentDescription = "$title. $summary" }) { chart() }
+        }
         }
     }
 }
@@ -124,6 +138,10 @@ fun LineChart(
     val min = lo.toFloat()
     val max = hi.toFloat().let { if (it == min) min + 1f else it }
     var selected by remember(series) { mutableStateOf<Int?>(null) }
+    // the lines draw themselves from left to right when the data or the period changes
+    val reveal = remember(series) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(series) { reveal.animateTo(1f, tween(Motion.CHART_MS, easing = FastOutSlowInEasing)) }
+    val dotRing = MaterialTheme.colorScheme.surface
     val tokens = LocalTokens.current
     val selColor = MaterialTheme.colorScheme.onSurfaceVariant
     val measurer = rememberTextMeasurer()
@@ -134,7 +152,7 @@ fun LineChart(
         measured.maxOfOrNull { it?.size?.width ?: 0 }?.takeIf { it > 0 }?.toDp()?.plus(8.dp) ?: 0.dp
     }
     Canvas(Modifier.fillMaxWidth().height(height.dp).padding(vertical = 8.dp).pointerInput(n) {
-        detectTapGestures { o -> selected = if (n == 1) 0 else ((o.x / size.width) * (n - 1)).let { Math.round(it) }.coerceIn(0, n - 1) }
+        detectTapGestures { o -> (if (n == 1) 0 else ((o.x / size.width) * (n - 1)).let { Math.round(it) }.coerceIn(0, n - 1)).let { selected = if (selected == it) null else it } }
     }) {
         val gutter = gutterDp.toPx()
         val half = (measured.maxOfOrNull { it?.size?.height ?: 0 } ?: 0) / 2f
@@ -148,7 +166,7 @@ fun LineChart(
             drawLine(tokens.chartGrid, Offset(gutter, ty), Offset(size.width, ty), strokeWidth = 1f)
             measured[k]?.let { drawText(it, topLeft = Offset(0f, ty - it.size.height / 2f)) }
         }
-        series.forEach { s ->
+        clipRect(right = gutter + w * reveal.value) { series.forEach { s ->
             val path = Path()
             var started = false
             s.values.forEachIndexed { i, v ->
@@ -156,8 +174,15 @@ fun LineChart(
                 if (!started) { path.moveTo(x(i), y(v.toFloat())); started = true } else path.lineTo(x(i), y(v.toFloat()))
             }
             drawPath(path, s.color, style = Stroke(width = 2.dp.toPx(), pathEffect = if (s.dashed) PathEffect.dashPathEffect(floatArrayOf(12f, 8f)) else null))
+        } }
+        selected?.let { i ->
+            drawLine(selColor, Offset(x(i), top), Offset(x(i), top + h), strokeWidth = 1f)
+            // a dot on each line at the tapped date
+            series.forEach { s -> s.values.getOrNull(i)?.let { v ->
+                drawCircle(dotRing, 6.dp.toPx(), Offset(x(i), y(v.toFloat())))
+                drawCircle(s.color, 4.dp.toPx(), Offset(x(i), y(v.toFloat())))
+            } }
         }
-        selected?.let { i -> drawLine(selColor, Offset(x(i), top), Offset(x(i), top + h), strokeWidth = 1f) }
     }
     xLabels?.let { (first, last) ->
         Row(Modifier.fillMaxWidth().padding(start = gutterDp)) {
@@ -173,7 +198,7 @@ fun LineChart(
             }
         }
     }
-    selected?.let { Text(tooltip(it), style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    ChartTooltip(selected?.let(tooltip))
 }
 
 data class Bar(val label: String, val segments: List<Pair<Color, BigDecimal>>) {
@@ -193,12 +218,17 @@ fun BarChart(bars: List<Bar>, tooltip: (Int) -> String, signed: Boolean, height:
     val minV = bars.minOf { it.total }.toFloat().coerceAtMost(0f)
     val span = (maxV - minV).let { if (it == 0f) 1f else it }
     var selected by remember(bars) { mutableStateOf<Int?>(null) }
+    // bars grow from the zero line when the data changes; the tapped bar fades its neighbours back
+    val grow = remember(bars) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(bars) { grow.animateTo(1f, tween(Motion.CHART_MS, easing = FastOutSlowInEasing)) }
+    val dim by animateFloatAsState(if (selected == null) 1f else 0.45f, tween(Motion.TAP_MS), label = "dim")
+    val highlight = tokens.border
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.merge(TabularNumbers).copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     // room for the value labels above and below the bars
     val pad = if (valueLabel != null) 18.dp else 0.dp
     Canvas(Modifier.fillMaxWidth().height(height.dp).padding(vertical = 8.dp).pointerInput(bars.size) {
-        detectTapGestures { o -> selected = (o.x / size.width * bars.size).toInt().coerceIn(0, bars.size - 1) }
+        detectTapGestures { o -> (o.x / size.width * bars.size).toInt().coerceIn(0, bars.size - 1).let { selected = if (selected == it) null else it } }
     }) {
         val w = size.width
         val padPx = pad.toPx()
@@ -211,32 +241,110 @@ fun BarChart(bars: List<Bar>, tooltip: (Int) -> String, signed: Boolean, height:
         val labels = valueLabel?.let { f -> bars.map { measurer.measure(f(it.total), labelStyle) } }
         val crowded = labels?.any { it.size.width > slot } == true
         val keep = setOf(bars.indices.maxBy { bars[it].total }, bars.indices.minBy { bars[it].total })
+        // the tapped bar sits on a rounded band behind it, the full height of the plot
+        selected?.let { i -> drawRoundRect(highlight, Offset(i * slot + slot * 0.08f, 0f), Size(slot * 0.84f, size.height), CornerRadius(8.dp.toPx()), alpha = 0.7f) }
         bars.forEachIndexed { i, b ->
             val left = i * slot + (slot - bw) / 2
+            val a = if (selected == null || selected == i) 1f else dim
             if (signed) {
-                val v = b.total.toFloat()
+                val v = b.total.toFloat() * grow.value
                 val top = if (v >= 0) zero - v / span * h else zero
                 val c = if (v >= 0) tokens.up else tokens.down
-                drawRoundRect(c, Offset(left, top), Size(bw, kotlin.math.abs(v) / span * h), CornerRadius(4.dp.toPx()))
+                drawRoundRect(c, Offset(left, top), Size(bw, kotlin.math.abs(v) / span * h), CornerRadius(4.dp.toPx()), alpha = a)
                 labels?.get(i)?.takeIf { !crowded || i in keep }?.let { t ->
                     val ty = if (v >= 0) top - t.size.height else top + kotlin.math.abs(v) / span * h
-                    drawText(t, topLeft = Offset((left + bw / 2 - t.size.width / 2).coerceIn(0f, w - t.size.width), ty))
+                    drawText(t, topLeft = Offset((left + bw / 2 - t.size.width / 2).coerceIn(0f, w - t.size.width), ty), alpha = a * grow.value)
                 }
             } else {
                 var y = zero
                 b.segments.filter { it.second.signum() > 0 }.forEach { (c, v) ->
-                    val hh = v.toFloat() / span * h
-                    drawRect(c, Offset(left, y - hh), Size(bw, hh))
+                    val hh = v.toFloat() / span * h * grow.value
+                    drawRect(c, Offset(left, y - hh), Size(bw, hh), alpha = a)
                     drawLine(surface, Offset(left, y - hh), Offset(left + bw, y - hh), strokeWidth = 2.dp.toPx())
                     y -= hh
                 }
             }
-            if (selected == i) drawRect(tokens.chartGrid, Offset(i * slot, 0f), Size(slot, h), alpha = 0.35f)
         }
     }
     Row(Modifier.fillMaxWidth()) {
         Text(bars.first().label, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(bars.last().label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    selected?.let { Text(tooltip(it), style = MaterialTheme.typography.bodySmall.merge(TabularNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    ChartTooltip(selected?.let(tooltip))
+}
+
+/** §11.3: the color follows the kind of investment, like the class colors. */
+@Composable
+fun com.kodetech.investimentos.domain.assets.AssetGroup.chartColor(): Color = LocalTokens.current.let { t ->
+    when (this) {
+        com.kodetech.investimentos.domain.assets.AssetGroup.RENDA_FIXA -> t.chart3
+        com.kodetech.investimentos.domain.assets.AssetGroup.RENDA_VARIAVEL -> t.chart1
+        com.kodetech.investimentos.domain.assets.AssetGroup.INTERNACIONAL -> t.chart5
+        com.kodetech.investimentos.domain.assets.AssetGroup.FUNDOS -> t.chart7
+        com.kodetech.investimentos.domain.assets.AssetGroup.CRIPTO -> t.chart8
+        com.kodetech.investimentos.domain.assets.AssetGroup.OUTROS -> t.chartOther
+    }
+}
+
+/**
+ * A ring split by [parts] (color, share 0..1), with [center] and [centerSub] in the hole. The legend with % and R$
+ * is drawn by the caller (§11.3: never color only); [description] is read by TalkBack.
+ */
+@Composable
+fun DonutChart(parts: List<Pair<Color, Float>>, description: String, center: String, centerSub: String, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Box(
+        modifier.size(184.dp).semantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        val gapColor = MaterialTheme.colorScheme.surface
+        // the ring sweeps in clockwise from the top
+        val sweepIn = remember(parts) { androidx.compose.animation.core.Animatable(0f) }
+        LaunchedEffect(parts) { sweepIn.animateTo(1f, tween(Motion.CHART_MS, easing = FastOutSlowInEasing)) }
+        Canvas(Modifier.matchParentSize()) {
+            val stroke = 26.dp.toPx()
+            val box = Size(size.width - stroke, size.height - stroke)
+            var start = -90f
+            parts.forEach { (c, share) ->
+                val sweep = 360f * share * sweepIn.value
+                drawArc(c, start, sweep, useCenter = false, topLeft = Offset(stroke / 2, stroke / 2), size = box, style = Stroke(stroke))
+                start += sweep
+            }
+            // thin separators between slices, so neighbours of similar color stay apart
+            if (parts.size > 1) {
+                start = -90f
+                parts.forEach { (_, share) ->
+                    drawArc(gapColor, start - 0.8f, 1.6f, useCenter = false, topLeft = Offset(stroke / 2, stroke / 2), size = box, style = Stroke(stroke + 2f))
+                    start += 360f * share * sweepIn.value
+                }
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(center, style = MaterialTheme.typography.headlineSmall.merge(TabularNumbers))
+            Text(centerSub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * What the tapped point or bar holds, in a rounded box; before any tap, a hint. Its room is kept, so tapping
+ * never pushes the screen down.
+ */
+@Composable
+private fun ChartTooltip(text: String?) {
+    androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 36.dp)) {
+        androidx.compose.animation.AnimatedContent(
+            text,
+            transitionSpec = { androidx.compose.animation.fadeIn(tween(Motion.TAP_MS)) togetherWith androidx.compose.animation.fadeOut(tween(Motion.TAP_MS)) },
+            label = "tooltip",
+        ) { t ->
+            if (t == null) Text(stringResource(R.string.graf_toque), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else Text(
+                t,
+                Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    .background(LocalTokens.current.surface2).border(1.dp, LocalTokens.current.border, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.bodySmall.merge(TabularNumbers),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
 }

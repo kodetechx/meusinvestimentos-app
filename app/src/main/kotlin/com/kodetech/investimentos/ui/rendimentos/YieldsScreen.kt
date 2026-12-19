@@ -1,5 +1,6 @@
 package com.kodetech.investimentos.ui.rendimentos
 
+import androidx.compose.foundation.layout.FlowRow
 import com.kodetech.investimentos.ui.common.actionButton
 import com.kodetech.investimentos.ui.common.brl
 import com.kodetech.investimentos.ui.common.brlSigned
@@ -90,7 +91,7 @@ fun YieldsScreen(
             Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(8.dp)).background(tokens.infoBg).padding(12.dp)) {
                 Text(stringResource(if (r.coupon) R.string.lembrete_cupom else R.string.lembrete_mensal, name, r.month.monthName()),
                     style = MaterialTheme.typography.bodyMedium, color = tokens.infoText)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { onLaunchIncome(r) }) { Text(stringResource(R.string.lancar_provento)) }
                     TextButton(onClick = { vm.dismiss(r) }) { Text(stringResource(R.string.nao_pagou)) }
                 }

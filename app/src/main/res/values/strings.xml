@@ -212,6 +212,14 @@
     <string name="ind_proventos_12m">Proventos em 12 meses</string>
     <string name="ind_bolsa">Bolsa no último pregão (%1$s)</string>
     <string name="cart_alocacao">Alocação</string>
+    <string name="cart_por_tipo">Por tipo de investimento</string>
+    <string name="cart_por_classe">Por classe</string>
+    <string name="grupo_renda_fixa">Renda fixa</string>
+    <string name="grupo_renda_variavel">Renda variável</string>
+    <string name="grupo_internacional">Internacional</string>
+    <string name="grupo_fundos">Fundos</string>
+    <string name="grupo_cripto">Criptomoedas</string>
+    <string name="grupo_outros">Outros</string>
     <string name="estimado_bruto">inclui valores estimados, brutos</string>
     <string name="estimado">estimado</string>
     <string name="sem_cotacao">sem cotação</string>
@@ -284,6 +292,7 @@
     <string name="det_rendimentos">Rendimentos mês a mês</string>
 
     <!-- P6 Gráficos -->
+    <string name="graf_toque">Toque no gráfico para ver os valores.</string>
     <string name="graf_ver_tabela">Ver como tabela</string>
     <string name="graf_ver_grafico">Ver gráfico</string>
     <string name="graf_evolucao">Evolução do patrimônio</string>
@@ -431,6 +440,8 @@
     <!-- P8 Widget -->
     <string name="wid_patrimonio">Patrimônio</string>
     <string name="wid_bolsa">Bolsa em %1$s</string>
+    <string name="wid_resultado">Resultado</string>
+    <string name="wid_mes">No mês</string>
     <string name="wid_vazio">Abra o app para ver sua carteira.</string>
     <string name="wid_pequeno">Patrimônio</string>
     <string name="wid_medio">Patrimônio e ativos</string>

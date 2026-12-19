@@ -84,3 +84,12 @@ import com.kodetech.investimentos.domain.entries.ProventoKind
     Indexador.IPCA -> R.string.idx_ipca
     Indexador.PRE -> R.string.idx_pre
 }
+
+@StringRes fun com.kodetech.investimentos.domain.assets.AssetGroup.label(): Int = when (this) {
+    com.kodetech.investimentos.domain.assets.AssetGroup.RENDA_FIXA -> R.string.grupo_renda_fixa
+    com.kodetech.investimentos.domain.assets.AssetGroup.RENDA_VARIAVEL -> R.string.grupo_renda_variavel
+    com.kodetech.investimentos.domain.assets.AssetGroup.INTERNACIONAL -> R.string.grupo_internacional
+    com.kodetech.investimentos.domain.assets.AssetGroup.FUNDOS -> R.string.grupo_fundos
+    com.kodetech.investimentos.domain.assets.AssetGroup.CRIPTO -> R.string.grupo_cripto
+    com.kodetech.investimentos.domain.assets.AssetGroup.OUTROS -> R.string.grupo_outros
+}

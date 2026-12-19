@@ -92,7 +92,7 @@ fun AssetsScreen(state: PortfolioState?, calendar: BusinessCalendar, onOpen: (St
             }
         }
         items(list, key = { it.asset.id }) { v ->
-            AssetCard(v, st.today, calendar, Modifier.clickable { onOpen(v.asset.id) })
+            AssetCard(v, st.today, calendar, Modifier.animateItem().clickable { onOpen(v.asset.id) })
         }
     }
 }

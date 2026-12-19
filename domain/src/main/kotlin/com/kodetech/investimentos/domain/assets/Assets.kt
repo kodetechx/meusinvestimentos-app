@@ -52,3 +52,17 @@ fun normalizeCnpj(raw: String): String? {
     }
     return if (check(12) == d[12] - '0' && check(13) == d[13] - '0') d else null
 }
+
+/** The kind of investment, for the Carteira donut: what the class is, never a guess about the asset. */
+enum class AssetGroup { RENDA_FIXA, RENDA_VARIAVEL, INTERNACIONAL, FUNDOS, CRIPTO, OUTROS }
+
+/** shortcut: an ETF is "renda variável" even if it follows a foreign index (IVVB11); add a per-asset choice if users ask. */
+val AssetClass.group: AssetGroup
+    get() = when (this) {
+        AssetClass.TESOURO, AssetClass.CDB_LC, AssetClass.LCI_LCA, AssetClass.DEBENTURES_CRI_CRA, AssetClass.POUPANCA -> AssetGroup.RENDA_FIXA
+        AssetClass.ACOES, AssetClass.FII, AssetClass.ETF -> AssetGroup.RENDA_VARIAVEL
+        AssetClass.BDR -> AssetGroup.INTERNACIONAL
+        AssetClass.FUNDO -> AssetGroup.FUNDOS
+        AssetClass.CRIPTO -> AssetGroup.CRIPTO
+        AssetClass.OUTRO -> AssetGroup.OUTROS
+    }

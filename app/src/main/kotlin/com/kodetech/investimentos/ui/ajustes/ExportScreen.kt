@@ -1,5 +1,6 @@
 package com.kodetech.investimentos.ui.ajustes
 
+import androidx.compose.foundation.layout.FlowRow
 import com.kodetech.investimentos.ui.common.ButtonHeight
 import com.kodetech.investimentos.ui.common.actionButton
 import com.kodetech.investimentos.ui.label
@@ -235,7 +236,7 @@ private fun B3PreviewDialog(vm: ExportViewModel, p: B3Preview) = AlertDialog(
             if (p.ask.isNotEmpty()) Text(stringResource(R.string.b3_qual_classe), style = MaterialTheme.typography.titleSmall)
             p.ask.forEach { codigo ->
                 Text(codigo, style = MaterialTheme.typography.bodyLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(AssetClass.FII, AssetClass.ETF, AssetClass.ACOES).forEach { c ->
                         FilterChip(
                             selected = vm.b3Classes[codigo] == c,
@@ -253,7 +254,7 @@ private fun B3PreviewDialog(vm: ExportViewModel, p: B3Preview) = AlertDialog(
                 FilterChip(selected = a.pular, onClick = { set(a.copy(pular = !a.pular)) }, label = { Text(stringResource(R.string.b3_pular)) })
                 if (!a.pular) {
                     // Tesouro's indexer comes from its name; a bank product's is chosen here
-                    if (f.classe != AssetClass.TESOURO) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (f.classe != AssetClass.TESOURO) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Indexador.entries.forEach { i ->
                             FilterChip(selected = a.indexador == i, onClick = { set(a.copy(indexador = i)) }, label = { Text(stringResource(i.label())) })
                         }

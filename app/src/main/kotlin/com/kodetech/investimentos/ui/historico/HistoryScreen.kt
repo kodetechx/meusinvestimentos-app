@@ -137,8 +137,11 @@ fun HistoryScreen(vm: HistoryViewModel, snackbar: SnackbarHostState, onEdit: (En
                     )
                 }
                 items(rows, key = { it.entry.id }) { row ->
-                    SwipeRow(row, onEdit = { onEdit(row.entry) }, onDelete = { confirm = row })
-                    HorizontalDivider()
+                    // a deleted or restored entry slides the rows around it instead of jumping
+                    Column(Modifier.animateItem()) {
+                        SwipeRow(row, onEdit = { onEdit(row.entry) }, onDelete = { confirm = row })
+                        HorizontalDivider()
+                    }
                 }
             }
         }

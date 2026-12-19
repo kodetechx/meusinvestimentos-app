@@ -1,5 +1,6 @@
 package com.kodetech.investimentos.ui.carteira
 
+import androidx.compose.foundation.layout.FlowRow
 import com.kodetech.investimentos.ui.common.brl
 import com.kodetech.investimentos.ui.common.brlAxis
 import com.kodetech.investimentos.ui.common.HeroCard
@@ -49,6 +50,8 @@ import com.kodetech.investimentos.ui.charts.ChartFrame
 import com.kodetech.investimentos.ui.charts.LineChart
 import com.kodetech.investimentos.ui.charts.LineSeries
 import com.kodetech.investimentos.ui.charts.chartColor
+import com.kodetech.investimentos.ui.charts.DonutChart
+import com.kodetech.investimentos.domain.assets.group
 import com.kodetech.investimentos.ui.common.br
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -122,9 +125,29 @@ fun CarteiraScreen(state: PortfolioState?, modifier: Modifier = Modifier, backup
         if (s.alocacao.isNotEmpty()) {
             Text(stringResource(R.string.cart_alocacao), style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(top = 24.dp, bottom = 8.dp).semantics { heading() })
+            val byClass = st.open.groupBy { it.asset.classe }.mapValues { (_, vs) -> vs.fold(BigDecimal.ZERO) { a, v -> a + v.valor } }
+            // by kind of investment: the class shares added up per group, largest first
+            val groups = s.alocacao.groupBy { it.first.group }
+                .map { (g, cs) -> Triple(g, cs.fold(BigDecimal.ZERO) { a, c -> a + c.second }, cs.fold(BigDecimal.ZERO) { a, c -> a + (byClass[c.first] ?: BigDecimal.ZERO) }) }
+                .sortedByDescending { it.second }
+            Text(stringResource(R.string.cart_por_tipo), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+            val top = groups.first()
+            DonutChart(
+                groups.map { (g, pct, _) -> g.chartColor() to pct.toFloat() / 100f }, // drawing only, never money
+                groups.map { (g, pct, _) -> stringResource(g.label()) + " " + formatPct(pct) }.joinToString(", "),
+                formatPct(top.second), stringResource(top.first.label()),
+                Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp),
+            )
+            groups.forEach { (g, pct, valor) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(12.dp).clip(CircleShape).background(g.chartColor()))
+                    Text(stringResource(g.label()), Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                    Text(formatPct(pct) + "  " + brl(valor), style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers))
+                }
+            }
+            Text(stringResource(R.string.cart_por_classe), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
             AllocationBar(s.alocacao)
             // §11.3: the class list with % and R$ is always beside the bar (no color-only reading)
-            val byClass = st.open.groupBy { it.asset.classe }.mapValues { (_, vs) -> vs.fold(BigDecimal.ZERO) { a, v -> a + v.valor } }
             s.alocacao.forEach { (c, pct) ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(12.dp).clip(CircleShape).background(c.chartColor()))
@@ -167,7 +190,7 @@ private fun EvolutionChart(st: PortfolioState) {
         stringResource(R.string.graf_resumo_evolucao, first.date.br(), last.date.br(), brl(first.patrimonio), brl(last.patrimonio), brl(last.investido)),
         listOf(listOf("", pat, inv)) + points.map { listOf(it.date.br(), brl(it.patrimonio), brl(it.investido)) },
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(EvolutionRange.M1 to R.string.graf_1m, EvolutionRange.M6 to R.string.graf_6m, EvolutionRange.A1 to R.string.graf_1a, EvolutionRange.TUDO to R.string.graf_tudo)
                 .forEach { (r, l) -> FilterChip(selected = range == r, onClick = { range = r }, label = { Text(stringResource(l)) }) }
         }

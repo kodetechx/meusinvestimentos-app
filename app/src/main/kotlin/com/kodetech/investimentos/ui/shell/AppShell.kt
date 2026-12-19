@@ -1,5 +1,17 @@
 package com.kodetech.investimentos.ui.shell
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import com.kodetech.investimentos.ui.common.Motion
 import com.kodetech.investimentos.ui.common.contentWidth
 import com.kodetech.investimentos.ui.common.ButtonHeight
 import androidx.compose.foundation.layout.heightIn
@@ -110,13 +122,19 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
     // the detail stays underneath a form opened from it
     var detailId by rememberSaveable { mutableStateOf<String?>(null) }
 
-    when (val o = overlay) {
+    // screens above the tabs slide in from the right and back out to the right; the tabs stay underneath
+    AnimatedContent(
+        targetState = overlay,
+        transitionSpec = { screenTransition(depth(initialState), depth(targetState)) },
+        label = "screen",
+    ) { o ->
+    when (o) {
         is Overlay.EntryForm -> {
             BackHandler { overlay = detailId?.let { Overlay.AssetDetail(it) } }
             val vm: EntryFormViewModel = viewModel { EntryFormViewModel(app) }
             vm.open(o, o.entryId, o.assetId, o.tipo, o.valor)
             EntryFormScreen(vm, onClose = { overlay = detailId?.let { Overlay.AssetDetail(it) } })
-            return
+            return@AnimatedContent
         }
         is Overlay.AssetDetail -> {
             val close = { detailId = null; overlay = null }
@@ -128,7 +146,7 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
                 onEditEntry = { overlay = Overlay.EntryForm(it) },
                 onSaveAsset = portfolioVm::saveAsset,
             )
-            return
+            return@AnimatedContent
         }
         Overlay.Ajustes -> {
             BackHandler { overlay = null }
@@ -180,7 +198,7 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
                     )
                 }
             }
-            return
+            return@AnimatedContent
         }
         Overlay.Privacidade -> {
             BackHandler { overlay = Overlay.Ajustes }
@@ -194,7 +212,7 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
                     },
                 )
             }) { p -> PrivacyNotice(Modifier.padding(p)) }
-            return
+            return@AnimatedContent
         }
         Overlay.Exportar -> {
             BackHandler { overlay = Overlay.Ajustes }
@@ -212,7 +230,7 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
                 },
                 snackbarHost = { SnackbarHost(snackbar) },
             ) { p -> ExportScreen(vm, settings, snackbar, Modifier.padding(p)) }
-            return
+            return@AnimatedContent
         }
         null -> {}
     }
@@ -265,6 +283,7 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
         androidx.compose.runtime.CompositionLocalProvider(
             LocalEmptyActions provides ({ overlay = Overlay.EntryForm(null) } to { overlay = Overlay.Exportar }),
         ) {
+        AnimatedContent(tab, transitionSpec = { tabTransition() }, label = "tab") { tab ->
         when (tab) {
             Tab.HISTORICO -> {
                 val vm: HistoryViewModel = viewModel { HistoryViewModel(app) }
@@ -295,7 +314,9 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
         }
         }
         }
+        }
       }
+    }
     }
 }
 
@@ -330,3 +351,26 @@ fun EmptyState(modifier: Modifier = Modifier) {
 
 /** (new entry, restore backup) for [EmptyState]; provided by the shell, absent in isolated screen tests. */
 val LocalEmptyActions = androidx.compose.runtime.staticCompositionLocalOf<Pair<() -> Unit, () -> Unit>?> { null }
+
+/** How deep a screen sits: tabs 0, a screen opened from them 1, a screen opened from that 2. */
+private fun depth(o: Overlay?): Int = when (o) {
+    null -> 0
+    is Overlay.AssetDetail, Overlay.Ajustes -> 1
+    is Overlay.EntryForm, Overlay.Exportar, Overlay.Privacidade -> 2
+}
+
+/** Forward slides in from the right, back from the left; same depth (form ↔ form) only fades. */
+private fun AnimatedContentTransitionScope<Overlay?>.screenTransition(from: Int, to: Int): ContentTransform {
+    val spec = tween<androidx.compose.ui.unit.IntOffset>(Motion.SCREEN_MS, easing = FastOutSlowInEasing)
+    val fade = tween<Float>(Motion.SCREEN_MS)
+    return when {
+        to > from -> (slideInHorizontally(spec) { it / 4 } + fadeIn(fade)) togetherWith (slideOutHorizontally(spec) { -it / 8 } + fadeOut(fade))
+        to < from -> (slideInHorizontally(spec) { -it / 8 } + fadeIn(fade)) togetherWith (slideOutHorizontally(spec) { it / 4 } + fadeOut(fade))
+        else -> fadeIn(fade) togetherWith fadeOut(fade)
+    }.apply { targetContentZIndex = to.toFloat() }
+}
+
+/** Material "fade through" between tabs: the old one fades out, the new one fades in and grows slightly. */
+private fun AnimatedContentTransitionScope<Tab>.tabTransition(): ContentTransform =
+    (fadeIn(tween(Motion.TAB_MS, delayMillis = Motion.TAB_MS / 3)) + scaleIn(tween(Motion.TAB_MS, delayMillis = Motion.TAB_MS / 3), initialScale = 0.96f)) togetherWith
+        fadeOut(tween(Motion.TAB_MS / 3))

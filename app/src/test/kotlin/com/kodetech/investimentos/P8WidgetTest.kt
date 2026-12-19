@@ -1,5 +1,6 @@
 package com.kodetech.investimentos
 
+import com.github.takahirom.roborazzi.captureRoboImage
 import android.appwidget.AppWidgetManager
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
@@ -42,6 +43,7 @@ open class TestApp : InvestimentosApp() {
 }
 
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], application = TestApp::class)
 class P8WidgetTest {
     private val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
@@ -67,6 +69,27 @@ class P8WidgetTest {
             val text = WidgetLines.of(ctx, WidgetSnapshot.of(state, s)!!).all()
             assertFalse(Regex("""R\$\s*[\d−+-]""").containsMatchIn(text), text)
             assertContains(text, "%")
+        }
+    }
+
+    @Test fun `widget shows result and month, and both sizes render`() {
+        val snap = WidgetSnapshot.of(state, Settings())!!
+        val l = WidgetLines.of(ctx, snap)
+        assertContains(l.resultado, "%")
+        assertContains(l.mes, "R$")
+        val parent = android.widget.FrameLayout(ctx)
+        listOf(true to "medio", false to "pequeno").forEach { (medium, name) ->
+            listOf(com.kodetech.investimentos.data.ThemeMode.CLARO to "claro", com.kodetech.investimentos.data.ThemeMode.ESCURO to "escuro").forEach { (theme, t) ->
+                val v = com.kodetech.investimentos.widget.WidgetUpdater.views(ctx, snap, theme, medium).apply(ctx, parent)
+                val w = if (medium) 320 else 160
+                val h = if (medium) 160 else 90
+                val dp = ctx.resources.displayMetrics.density
+                v.measure(android.view.View.MeasureSpec.makeMeasureSpec((w * dp).toInt(), android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec((h * dp).toInt(), android.view.View.MeasureSpec.EXACTLY))
+                v.layout(0, 0, v.measuredWidth, v.measuredHeight)
+                val bmp = android.graphics.Bitmap.createBitmap(v.measuredWidth, v.measuredHeight, android.graphics.Bitmap.Config.ARGB_8888)
+                v.draw(android.graphics.Canvas(bmp))
+                bmp.captureRoboImage("src/test/screenshots/widget_${name}_$t.png")
+            }
         }
     }
 

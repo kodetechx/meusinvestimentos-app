@@ -439,12 +439,16 @@
 
     <!-- P8 Widget -->
     <string name="wid_patrimonio">Patrimônio</string>
-    <string name="wid_bolsa">Bolsa em %1$s</string>
-    <string name="wid_resultado">Resultado</string>
     <string name="wid_mes">No mês</string>
+    <string name="wid_mes_curto">%1$s no mês</string>
+    <string name="wid_bolsa_curto">Bolsa</string>
+    <string name="wid_proventos">Proventos</string>
+    <string name="wid_dados">dados de %1$s</string>
+    <string name="wid_linha">Patrimônio nos últimos 30 dias</string>
     <string name="wid_vazio">Abra o app para ver sua carteira.</string>
     <string name="wid_pequeno">Patrimônio</string>
-    <string name="wid_medio">Patrimônio e ativos</string>
+    <string name="wid_medio">Patrimônio e resumo</string>
+    <string name="wid_grande">Patrimônio, resumo e ativos</string>
     <string name="wid_oculto">R$ •••••</string>
     <string name="aj_widget_valores">Mostrar valores no widget</string>
     <string name="aj_widget_valores_desc">Desligado, o widget mostra só os percentuais. O app continua mostrando os valores.</string>

@@ -112,9 +112,9 @@ open class InvestimentosApp : Application() {
     suspend fun refreshWidgets() {
         if (WidgetUpdater.ids(this).isEmpty()) return
         val s = settings.settings.first()
-        val st = withContext(Dispatchers.Default) {
-            portfolioState(portfolio.assets.first(), portfolio.entries.first(), market.marketData.first(), today(clock), calendar)
+        val snap = withContext(Dispatchers.Default) {
+            WidgetSnapshot.of(portfolioState(portfolio.assets.first(), portfolio.entries.first(), market.marketData.first(), today(clock), calendar), s)
         }
-        WidgetUpdater.push(this, WidgetSnapshot.of(st, s), s.theme)
+        WidgetUpdater.push(this, snap, s.theme)
     }
 }

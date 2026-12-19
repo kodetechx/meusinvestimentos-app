@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Medium: summary on the left, the day's biggest positions on the right. Small: the right column is hidden. -->
+<!-- One layout for the three sizes; WidgetUpdater hides what a size does not show.
+     Small: label, patrimônio, the month. Medium: header, patrimônio + result + 30-day line, three chips.
+     Large: medium plus the 4 biggest positions. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
@@ -15,17 +17,36 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:orientation="vertical"
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp">
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:layout_gravity="center_vertical"
-        android:orientation="vertical">
+        <LinearLayout
+            android:id="@+id/w_head"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingBottom="4dp">
+            <TextView
+                android:id="@+id/w_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/inter"
+                android:maxLines="1"
+                android:text="@string/app_name"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/w_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter"
+                android:maxLines="1"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/w_label"
@@ -35,97 +56,193 @@
             android:text="@string/wid_patrimonio"
             android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/w_value"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/inter"
-            android:fontFeatureSettings="tnum"
-            android:maxLines="1"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="14sp"
-            android:autoSizeMaxTextSize="22sp"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/w_resultado_l"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/inter"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:text="@string/wid_resultado"
-            android:textSize="11sp"
-            android:visibility="gone" />
-        <TextView
-            android:id="@+id/w_resultado"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/inter"
-            android:fontFeatureSettings="tnum"
-            android:maxLines="1"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="10sp"
-            android:autoSizeMaxTextSize="13sp"
-            android:textSize="13sp"
-            android:visibility="gone" />
-        <TextView
-            android:id="@+id/w_mes_l"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/inter"
-            android:maxLines="1"
-            android:paddingTop="4dp"
-            android:text="@string/wid_mes"
-            android:textSize="11sp"
-            android:visibility="gone" />
-        <TextView
-            android:id="@+id/w_mes"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/inter"
-            android:fontFeatureSettings="tnum"
-            android:maxLines="1"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="10sp"
-            android:autoSizeMaxTextSize="13sp"
-            android:textSize="13sp"
-            android:visibility="gone" />
-        <TextView
-            android:id="@+id/w_bolsa"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/inter"
-            android:fontFeatureSettings="tnum"
-            android:maxLines="1"
-            android:paddingTop="2dp"
-            android:textSize="12sp"
-            android:visibility="gone" />
-    </LinearLayout>
+            android:gravity="bottom"
+            android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/w_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="14sp"
+                    android:autoSizeMaxTextSize="24sp"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/w_resultado"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="2"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:textSize="13sp" />
+            </LinearLayout>
+            <ImageView
+                android:id="@+id/w_spark"
+                android:layout_width="96dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/w_right"
-            android:layout_width="0dp"
+            android:id="@+id/w_chips"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_gravity="center_vertical"
-            android:layout_marginStart="14dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/w_hoje"
-                android:layout_width="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="8dp">
+            <FrameLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/inter"
-                android:maxLines="1"
-                android:textSize="12sp" />
+                android:layout_weight="1">
+                <ImageView
+                    android:id="@+id/w_c1_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_chip_bg" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="5dp">
+                    <TextView
+                        android:id="@+id/w_c1_l"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:maxLines="1"
+                        android:textSize="11sp" />
+                    <TextView
+                        android:id="@+id/w_c1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontFeatureSettings="tnum"
+                        android:maxLines="1"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="9sp"
+                        android:autoSizeMaxTextSize="13sp"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp">
+                <ImageView
+                    android:id="@+id/w_c2_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_chip_bg" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="5dp">
+                    <TextView
+                        android:id="@+id/w_c2_l"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:maxLines="1"
+                        android:textSize="11sp" />
+                    <TextView
+                        android:id="@+id/w_c2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontFeatureSettings="tnum"
+                        android:maxLines="1"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="9sp"
+                        android:autoSizeMaxTextSize="13sp"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp">
+                <ImageView
+                    android:id="@+id/w_c3_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_chip_bg" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="5dp">
+                    <TextView
+                        android:id="@+id/w_c3_l"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:maxLines="1"
+                        android:textSize="11sp" />
+                    <TextView
+                        android:id="@+id/w_c3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter"
+                        android:fontFeatureSettings="tnum"
+                        android:maxLines="1"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="9sp"
+                        android:autoSizeMaxTextSize="13sp"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/w_div"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="6dp"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:id="@+id/w_ticks1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="2dp">
             <LinearLayout
                 android:id="@+id/w_r1"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:orientation="horizontal"
-                android:paddingTop="3dp"
                 android:visibility="gone">
                 <TextView
                     android:id="@+id/w_t1"
@@ -147,10 +264,11 @@
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/w_r2"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="20dp"
                 android:orientation="horizontal"
-                android:paddingTop="3dp"
                 android:visibility="gone">
                 <TextView
                     android:id="@+id/w_t2"
@@ -170,12 +288,19 @@
                     android:maxLines="1"
                     android:textSize="13sp" />
             </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/w_ticks2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingTop="4dp">
             <LinearLayout
                 android:id="@+id/w_r3"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:orientation="horizontal"
-                android:paddingTop="3dp"
                 android:visibility="gone">
                 <TextView
                     android:id="@+id/w_t3"
@@ -197,10 +322,11 @@
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/w_r4"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="20dp"
                 android:orientation="horizontal"
-                android:paddingTop="3dp"
                 android:visibility="gone">
                 <TextView
                     android:id="@+id/w_t4"

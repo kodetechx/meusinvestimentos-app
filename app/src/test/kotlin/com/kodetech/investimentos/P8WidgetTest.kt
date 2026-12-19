@@ -16,6 +16,7 @@ import com.kodetech.investimentos.ui.carteira.portfolioState
 import com.kodetech.investimentos.widget.MediumWidget
 import com.kodetech.investimentos.widget.WidgetLines
 import com.kodetech.investimentos.widget.WidgetSnapshot
+import com.kodetech.investimentos.widget.WidgetSize
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
@@ -29,6 +30,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /** The real database key lives in the Android Keystore, which Robolectric lacks. */
 open class TestApp : InvestimentosApp() {
@@ -72,19 +74,23 @@ class P8WidgetTest {
         }
     }
 
-    @Test fun `widget shows result and month, and both sizes render`() {
+    @Test fun `widget shows result, month, income and a 30-day line, and the three sizes render`() {
         val snap = WidgetSnapshot.of(state, Settings())!!
         val l = WidgetLines.of(ctx, snap)
         assertContains(l.resultado, "%")
-        assertContains(l.mes, "R$")
+        assertContains(l.mes, "%")
+        assertContains(l.mesCurto, "no mês")
+        assertEquals("R$ 5.364", l.patrimonioCurto)
+        assertEquals("dados de 16/12", l.data)
+        assertTrue(snap.linha.size >= 2)
+        assertNotNull(com.kodetech.investimentos.widget.WidgetUpdater.line(ctx, snap.linha, 0xFF2A7DE1.toInt()))
         val parent = android.widget.FrameLayout(ctx)
-        listOf(true to "medio", false to "pequeno").forEach { (medium, name) ->
+        val sizes = listOf(Triple(WidgetSize.SMALL, "pequeno", 160 to 90), Triple(WidgetSize.MEDIUM, "medio", 320 to 170), Triple(WidgetSize.LARGE, "grande", 320 to 230))
+        sizes.forEach { (size, name, wh) ->
             listOf(com.kodetech.investimentos.data.ThemeMode.CLARO to "claro", com.kodetech.investimentos.data.ThemeMode.ESCURO to "escuro").forEach { (theme, t) ->
-                val v = com.kodetech.investimentos.widget.WidgetUpdater.views(ctx, snap, theme, medium).apply(ctx, parent)
-                val w = if (medium) 320 else 160
-                val h = if (medium) 160 else 90
+                val v = com.kodetech.investimentos.widget.WidgetUpdater.views(ctx, snap, theme, size).apply(ctx, parent)
                 val dp = ctx.resources.displayMetrics.density
-                v.measure(android.view.View.MeasureSpec.makeMeasureSpec((w * dp).toInt(), android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec((h * dp).toInt(), android.view.View.MeasureSpec.EXACTLY))
+                v.measure(android.view.View.MeasureSpec.makeMeasureSpec((wh.first * dp).toInt(), android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec((wh.second * dp).toInt(), android.view.View.MeasureSpec.EXACTLY))
                 v.layout(0, 0, v.measuredWidth, v.measuredHeight)
                 val bmp = android.graphics.Bitmap.createBitmap(v.measuredWidth, v.measuredHeight, android.graphics.Bitmap.Config.ARGB_8888)
                 v.draw(android.graphics.Canvas(bmp))

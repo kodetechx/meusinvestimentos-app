@@ -615,7 +615,7 @@ All charts follow §11.3. Each has a hover/tap tooltip with exact values and an 
 
 ### 10.13 Home-Screen Widget (`INV-RF13`)
 
-- `INV-BR-46`: Two sizes: **small** (patrimônio, last-session change of the variable-income part in R$ and %, session date) and **medium** (the same plus up to 4 held tickers with their last-session change; `[INV-OQ-12]`). Tapping opens the app on Carteira (behind the lock, if on). The widget reads only `WidgetSnapshot`, refreshed after the daily update and each entry change.
+- `INV-BR-46`: Three sizes. **Small** (2×1): patrimônio without cents and this month's yield in %. **Medium** (4×2): the date of the data (the last session), patrimônio, the all-time result in R$ and %, a line of patrimônio over the last month (drawn as an image, since RemoteViews cannot draw paths; never amounts), and three chips: this month in %, the last session in %, this month's income. **Large** (4×3): the medium plus up to 4 held tickers with their last-session change, largest position first (`[INV-OQ-12]`). Amended 2026-12-18. Tapping opens the app on Carteira (behind the lock, if on). The widget reads only `WidgetSnapshot`, refreshed after the daily update and each entry change.
 - `INV-BR-47`: **Discreet mode applies to the widget.** With discreet mode on, the widget shows "R$ •••••" and percentages only. A separate setting "Mostrar valores no widget" (default on) lets the user hide amounts on the home screen while keeping them in the app.
 
 | Test | Covers | Given / When / Then |

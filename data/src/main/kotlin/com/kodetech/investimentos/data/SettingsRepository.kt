@@ -40,6 +40,8 @@ data class Settings(
     val exportWarned: Boolean = false,
     /** INV-BR-53: the Carteira reminder was dismissed for this month ("YYYY-MM"). */
     val backupReminderMonth: String = "",
+    /** Carteira sections in the order the user arranged them (CarteiraSection names); empty = the default order. */
+    val carteiraOrder: List<String> = emptyList(),
 )
 
 private val Context.store: DataStore<Preferences> by preferencesDataStore("settings")
@@ -61,6 +63,7 @@ class SettingsRepository(context: Context) {
         val lastBackup = longPreferencesKey("last_backup_at")
         val exportWarned = booleanPreferencesKey("export_warned")
         val reminderMonth = stringPreferencesKey("backup_reminder_month")
+        val carteiraOrder = stringPreferencesKey("carteira_order")
     }
 
     val settings: Flow<Settings> = ds.data.map { p ->
@@ -79,6 +82,7 @@ class SettingsRepository(context: Context) {
             lastBackupAt = p[K.lastBackup] ?: d.lastBackupAt,
             exportWarned = p[K.exportWarned] ?: d.exportWarned,
             backupReminderMonth = p[K.reminderMonth] ?: d.backupReminderMonth,
+            carteiraOrder = p[K.carteiraOrder]?.split(",")?.filter { it.isNotBlank() } ?: d.carteiraOrder,
         )
     }
 
@@ -95,6 +99,7 @@ class SettingsRepository(context: Context) {
     suspend fun setLastBackup(millis: Long) { ds.edit { it[K.lastBackup] = millis } }
     suspend fun setExportWarned() { ds.edit { it[K.exportWarned] = true } }
     suspend fun setBackupReminderMonth(m: String) { ds.edit { it[K.reminderMonth] = m } }
+    suspend fun setCarteiraOrder(order: List<String>) { ds.edit { it[K.carteiraOrder] = order.joinToString(",") } }
 
     /** INV-BR-52: settings that travel in a backup. */
     suspend fun restore(s: Settings) {

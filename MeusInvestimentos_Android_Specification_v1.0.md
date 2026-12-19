@@ -207,7 +207,7 @@ New apps and updates must **target Android 16 (API level 36)** from 31/08/2026. 
  ┌───────────────────────────────── Android phone ─────────────────────────────────┐
  │  Meus Investimentos (single APK)                                                │
  │                                                                                 │
- │  :app  — Compose UI, ViewModels, navigation, widget (Glance), workers           │
+ │  :app  — Compose UI, ViewModels, navigation, widget (RemoteViews), workers      │
  │    │                                                                            │
  │    ├── :domain — pure Kotlin: money, calendar, valuation, monthly yield,        │
  │    │             income profile (no Android imports; unit-tested on the JVM)    │
@@ -238,7 +238,7 @@ No KodeTech server. No analytics, advertising or crash-reporting SDK.
 | Settings | Jetpack DataStore (Preferences) | Standard |
 | Secrets | Android Keystore (AES-256-GCM, StrongBox when available) | Wraps the database key |
 | Background work | **WorkManager** | Survives restarts, respects Doze |
-| Widget | **Jetpack Glance** | Compose-style widget API |
+| Widget | **RemoteViews** (`AppWidgetProvider`) | Platform widget API; no extra dependency |
 | HTTP / JSON / files | OkHttp + kotlinx.serialization; `java.util.zip` for the B3 and CVM files | No Retrofit needed for a handful of endpoints; no CSV/ZIP library |
 | Charts | **Vico** (Compose) | Mature, accessible Compose charts; one dependency instead of a hand-made chart kit |
 | PDF | Android `PdfDocument` (platform) | No dependency |
@@ -270,7 +270,7 @@ meusinvestimentos/
     ├── ui/theme/     # tokens (generated from investimentos-tokens.json), Inter, Lucide
     ├── ui/carteira/  ui/ativos/  ui/rendimentos/  ui/historico/  ui/cotacoes/
     ├── ui/lancamento/  ui/ajustes/  ui/onboarding/  ui/lock/
-    ├── widget/       # Glance widget
+    ├── widget/       # RemoteViews widget
     └── work/         # MarketUpdateWorker, CloseUpdateWorker, FundQuotaWorker
 ```
 
@@ -316,7 +316,7 @@ English entity names; pt-BR labels in the UI. Every entity has `id` (UUID genera
 | `IndicatorHistory` | `code` (`CDI_D`/`SELIC_D`/`IPCA_M`/`POUP_195`/`USD_PTAX`/`CDI_AA`), `refDate`, `value`, `fetchedAt` | |
 | `FundQuota` | `cnpj`, `date`, `quota` | Only for CNPJs the user holds |
 | `DailyFetchLog` | `source` (`B3`/`BCB`/`CVM`/`MB`), `refDate`, `status` (`OK`/`NO_SESSION`/`NOT_PUBLISHED`/`ERROR`), `attempts`, `finishedAt` | Enforces one successful fetch per source per day (`INV-BR-40`) |
-| `WidgetSnapshot` | `patrimonio`, `variacaoPregao`, `variacaoPregaoPct`, `dataPregao`, `atualizadoEm`, `discreto` | Small cache read by the widget |
+| `WidgetSnapshot` | `patrimonio`, `resultado`, `rendeuNoMes`, `proventosMes`, last-session change and date, up to 4 tickers, the last month's patrimônio line, `hideValues` | Built in memory from the encrypted database on each refresh and pushed to the widget; never written to disk |
 
 Settings in DataStore: theme, app lock and relock delay, discreet mode, screenshot protection, unmetered-only fund downloads, widget content. There are no keys, tokens or accounts to store (D8).
 
@@ -562,7 +562,7 @@ These rules come from the source draft, unchanged.
 | Bolsa no último pregão | Sum of session changes in R$; % = variação ÷ (valor da renda variável − variação) |
 | Alocação | Value of each class ÷ patrimônio |
 
-- `INV-BR-45`: The Carteira tab opens with the headline "Você tem R$ 12.480,35 investidos" and one line "Rendeu + R$ 182,40 este mês" (or "Está R$ 35,10 abaixo do que você aplicou" when the total result is negative). When the variable-income part is negative, the reminder "A parte em bolsa só vira perda se você vender." appears under it.
+- `INV-BR-45`: The Carteira tab opens with the headline "Você tem R$ 12.480,35 investidos" and one line "Rendeu + R$ 182,40 este mês" (or "Está R$ 35,10 abaixo do que você aplicou" when the total result is negative). When the variable-income part is negative, the reminder "A parte em bolsa só vira perda se você vender." appears under it. The pencil in the top bar (Carteira only) unlocks an organizing mode: the sections (Resumo, Indicadores do mês, Evolução do patrimônio, Alocação por tipo, Alocação por classe) become a list to drag up or down, also by the TalkBack actions "Mover para cima" / "Mover para baixo"; the check icon locks it again. The order is saved on the device (not in the backup); the reminders stay on top. Added 2026-12-19.
 
 | Test | Covers | Given / When / Then |
 |---|---|---|
@@ -615,7 +615,7 @@ All charts follow §11.3. Each has a hover/tap tooltip with exact values and an 
 
 ### 10.13 Home-Screen Widget (`INV-RF13`)
 
-- `INV-BR-46`: Three sizes. **Small** (2×1): patrimônio without cents and this month's yield in %. **Medium** (4×2): the date of the data (the last session), patrimônio, the all-time result in R$ and %, a line of patrimônio over the last month (drawn as an image, since RemoteViews cannot draw paths; never amounts), and three chips: this month in %, the last session in %, this month's income. **Large** (4×3): the medium plus up to 4 held tickers with their last-session change, largest position first (`[INV-OQ-12]`). Amended 2026-12-18. Tapping opens the app on Carteira (behind the lock, if on). The widget reads only `WidgetSnapshot`, refreshed after the daily update and each entry change.
+- `INV-BR-46`: Four widgets. **Small** (2×1): patrimônio without cents and this month's yield in %. **Medium** (4×2): the date of the data (the last session), patrimônio, the all-time result in R$ and %, a line of patrimônio over the last month (drawn as an image, since RemoteViews cannot draw paths; never amounts), and three chips: this month in %, the last session in %, this month's income. **Large** (4×3): the medium plus up to 4 held tickers with their last-session change, largest position first (`[INV-OQ-12]`). **Alocação e bolsa** (4×2): patrimônio with the all-time result in %, the allocation bar by kind of investment (an image stretched to the width, with the three largest kinds and their % written below it), and the same 4 tickers. Each widget has a preview image in the picker (`android:previewImage`, rendered from the real layout with fictitious data). Amended 2026-12-18 and 2026-12-19. Tapping opens the app on Carteira (behind the lock, if on). The widget reads only `WidgetSnapshot`, refreshed after the daily update and each entry change.
 - `INV-BR-47`: **Discreet mode applies to the widget.** With discreet mode on, the widget shows "R$ •••••" and percentages only. A separate setting "Mostrar valores no widget" (default on) lets the user hide amounts on the home screen while keeping them in the app.
 
 | Test | Covers | Given / When / Then |
@@ -651,7 +651,7 @@ All charts follow §11.3. Each has a hover/tap tooltip with exact values and an 
 ### 10.15 Privacy and Security Settings (`INV-RF15`)
 
 - `INV-BR-54`: **No collection.** The app has no account, no analytics, no advertising, no crash-reporting SDK and no remote logging. Its own error log stays on the phone, records only error types, screens and provider names (never amounts, quantities, or asset names), keeps the last 500 lines, and can be exported by the user ("Enviar relatório de erro" opens the share sheet; the user chooses whom to send it to).
-- `INV-BR-55`: **Delete everything.** Ajustes › Privacidade › "Apagar todos os dados" asks for confirmation (typing "APAGAR") and the device lock, then deletes the database, its Keystore key, settings, caches and the widget snapshot, and returns to onboarding. It warns first if no backup exists.
+- `INV-BR-55`: **Delete everything.** Ajustes › Privacidade › "Apagar todos os dados" asks for confirmation (typing "APAGAR") and the device lock, then deletes the database, its Keystore key, settings and caches, clears the widget, and returns to onboarding. It warns first if no backup exists.
 - `INV-BR-56`: **Privacy notice** in the app (Ajustes › Privacidade › "Como seus dados são tratados"), in plain pt-BR: what is stored and where; what goes over the network and to whom (downloads of the B3 and CVM public files, which are the same for everyone; series codes to the Banco Central; crypto pairs to Mercado Bitcoin); what never goes (amounts, quantities, identity — and there is no account anywhere); how to export and delete; KodeTech's contact. The same text, reviewed, is the store's privacy policy (`[INV-OQ-10]`).
 - `INV-BR-57`: **Discreet mode.** An eye icon in the top bar hides every amount as "R$ •••••" (percentages remain) until tapped again; the choice persists.
 - `INV-BR-58`: **Logs and crashes** never contain amounts, quantities, asset names, or backup passphrases; release builds strip debug logging.

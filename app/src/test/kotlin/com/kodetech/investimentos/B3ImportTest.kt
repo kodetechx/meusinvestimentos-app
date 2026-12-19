@@ -34,11 +34,11 @@ class B3ImportTest {
     private val extract = xlsx(listOf(
         listOf("~Negociação"),
         header,
-        listOf("02/12/2026", "Compra", "Mercado à Vista", "-", "SANTANDER CCVM S/A", "PETR4", 100, 30.5, 3050),
-        listOf("03/12/2026", "Venda", "Mercado Fracionário", "-", "SANTANDER CCVM S/A", "PETR4F", 10, "~32,10", 321),
-        listOf(46000, "Compra", "Mercado à Vista", "-", "SANTANDER CCVM S/A", "KNRI11", 5, 150, 750), // Excel date serial 46000 = 09/12/2025
-        listOf("04/12/2026", "Compra", "Opção de Compra", "18/12/2026", "SANTANDER CCVM S/A", "PETRL320", 100, 0.5, 50),
-        listOf("04/12/2026", "Venda", "Mercado à Vista", "-", "SANTANDER CCVM S/A", "VALE3", 10, 60, 600),
+        listOf("02/12/2026", "Compra", "Mercado à Vista", "-", "CORRETORA EXEMPLO S.A.", "PETR4", 100, 30.5, 3050),
+        listOf("03/12/2026", "Venda", "Mercado Fracionário", "-", "CORRETORA EXEMPLO S.A.", "PETR4F", 10, "~32,10", 321),
+        listOf(46000, "Compra", "Mercado à Vista", "-", "CORRETORA EXEMPLO S.A.", "KNRI11", 5, 150, 750), // Excel date serial 46000 = 09/12/2025
+        listOf("04/12/2026", "Compra", "Opção de Compra", "18/12/2026", "CORRETORA EXEMPLO S.A.", "PETRL320", 100, 0.5, 50),
+        listOf("04/12/2026", "Venda", "Mercado à Vista", "-", "CORRETORA EXEMPLO S.A.", "VALE3", 10, 60, 600),
         listOf(null, null, null, null, null, null, null, null, null),
     ))
 
@@ -98,8 +98,8 @@ class B3ImportTest {
         app.portfolio.save(petr, Entry("hand", "p", day, EntryType.COMPRA, BigDecimal("3000"), BigDecimal("100"), BigDecimal("30")))
         val x = B3Negociacao.read(xlsx(listOf(
             header,
-            listOf("02/12/2026", "Compra", "Mercado à Vista", "-", "SANTANDER CCVM S/A", "PETR4", 100, 30, 3000),
-            listOf("02/12/2026", "Compra", "Mercado à Vista", "-", "SANTANDER CCVM S/A", "PETR4", 100, 31, 3100),
+            listOf("02/12/2026", "Compra", "Mercado à Vista", "-", "CORRETORA EXEMPLO S.A.", "PETR4", 100, 30, 3000),
+            listOf("02/12/2026", "Compra", "Mercado à Vista", "-", "CORRETORA EXEMPLO S.A.", "PETR4", 100, 31, 3100),
         )).inputStream())
         val r = B3Importer(app.portfolio).import(x, mapOf("PETR4" to AssetClass.ACOES), "Importado da B3")
         assertEquals(1 to 1, r.imported to r.existing)

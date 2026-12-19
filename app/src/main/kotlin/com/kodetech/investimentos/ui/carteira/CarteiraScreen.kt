@@ -63,52 +63,116 @@ import com.kodetech.investimentos.ui.shell.EmptyState
 import com.kodetech.investimentos.ui.theme.LocalTokens
 import com.kodetech.investimentos.ui.theme.TabularNumbers
 import java.math.BigDecimal
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.zIndex
+import kotlin.math.roundToInt
 
-/** §10.8 / INV-BR-45: headline, month yield line, indicators, allocation. Charts arrive in P6. */
+/** The parts of Carteira the user can put in any order (lápis in the top bar). */
+enum class CarteiraSection(val title: Int) {
+    RESUMO(R.string.secao_resumo),
+    INDICADORES(R.string.secao_indicadores),
+    EVOLUCAO(R.string.graf_evolucao),
+    ALOCACAO_TIPO(R.string.cart_alocacao_tipo),
+    ALOCACAO_CLASSE(R.string.cart_alocacao_classe),
+}
+
+/** The saved order, with unknown names dropped and sections added by a newer version appended in their default place. */
+fun carteiraOrder(saved: List<String>): List<CarteiraSection> {
+    val known = saved.mapNotNull { n -> CarteiraSection.entries.firstOrNull { it.name == n } }.distinct()
+    return known + (CarteiraSection.entries - known.toSet())
+}
+
+/**
+ * §10.8 / INV-BR-45: headline, month yield line, indicators, evolution, allocation, in the user's [order].
+ * The reminders stay on top. [organizing]: the sections become a list to drag into a new order.
+ */
 @Composable
-fun CarteiraScreen(state: PortfolioState?, modifier: Modifier = Modifier, backupReminder: Boolean = false, onBackup: () -> Unit = {}, onLater: () -> Unit = {}) {
+fun CarteiraScreen(
+    state: PortfolioState?,
+    modifier: Modifier = Modifier,
+    backupReminder: Boolean = false,
+    onBackup: () -> Unit = {},
+    onLater: () -> Unit = {},
+    order: List<CarteiraSection> = CarteiraSection.entries,
+    organizing: Boolean = false,
+    onOrder: (List<CarteiraSection>) -> Unit = {},
+) {
     val st = state ?: run { com.kodetech.investimentos.ui.shell.Skeleton(modifier); return }
     if (st.open.isEmpty()) { EmptyState(modifier); return }
     val s = st.summary
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        val t = LocalTokens.current
-        // INV-BR-45 headline and line, in a highlight card with the two totals behind them
-        HeroCard {
-            Text(
-                stringResource(R.string.cart_headline, brl(s.patrimonio).nbsp()),
-                style = MaterialTheme.typography.headlineSmall.merge(TabularNumbers),
-                modifier = Modifier.semantics { heading() },
-            )
-            Spacer(Modifier.height(4.dp))
-            val line = if (s.resultado.signum() < 0) stringResource(R.string.cart_abaixo, brl(s.resultado.negate()).nbsp())
-            else stringResource(R.string.cart_rendeu, brlSigned(s.rendeuNoMes).nbsp())
-            Text(line, style = MaterialTheme.typography.bodyLarge, color = resultColor(if (s.resultado.signum() < 0) s.resultado else s.rendeuNoMes))
-            HorizontalDivider(Modifier.padding(vertical = 12.dp), color = t.border)
-            Pair(
-                Stat(R.string.ind_investido, brl(s.investido)),
-                Stat(R.string.ind_resultado, brlSigned(s.resultado), s.resultadoPct?.let(::formatPctSigned), resultColor(s.resultado)),
-            ).let { (l, r) -> Tiles(listOf(l, r), boxed = false) }
+        if (organizing) {
+            SectionOrganizer(order, onOrder)
+            return@Column
         }
         if (backupReminder) {
-            Spacer(Modifier.height(8.dp))
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(LocalTokens.current.infoBg).padding(12.dp)) {
+            Column(Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(8.dp)).background(LocalTokens.current.infoBg).padding(12.dp)) {
                 Text(stringResource(R.string.bk_lembrete), style = MaterialTheme.typography.bodyMedium, color = LocalTokens.current.infoText)
-                androidx.compose.foundation.layout.Row {
+                Row {
                     androidx.compose.material3.TextButton(onClick = onBackup) { Text(stringResource(R.string.bk_fazer)) }
                     androidx.compose.material3.TextButton(onClick = onLater) { Text(stringResource(R.string.bk_agora_nao)) }
                 }
             }
         }
         if (s.bolsaNegativa) {
-            Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.cart_bolsa_lembrete),
                 style = MaterialTheme.typography.bodyMedium,
                 color = LocalTokens.current.infoText,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(LocalTokens.current.infoBg).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(8.dp)).background(LocalTokens.current.infoBg).padding(12.dp),
             )
         }
-        Spacer(Modifier.height(12.dp))
+        order.forEachIndexed { i, section ->
+            if (i > 0) Spacer(Modifier.height(12.dp))
+            when (section) {
+                CarteiraSection.RESUMO -> Resumo(s)
+                CarteiraSection.INDICADORES -> Indicadores(s)
+                CarteiraSection.EVOLUCAO -> EvolutionChart(st)
+                CarteiraSection.ALOCACAO_TIPO -> AlocacaoTipo(st)
+                CarteiraSection.ALOCACAO_CLASSE -> AlocacaoClasse(st)
+            }
+        }
+        Spacer(Modifier.height(80.dp))
+    }
+}
+
+/** INV-BR-45 headline and line, in a highlight card with the two totals behind them. */
+@Composable
+private fun Resumo(s: com.kodetech.investimentos.domain.portfolio.PortfolioSummary) {
+    val t = LocalTokens.current
+    HeroCard {
+        Text(
+            stringResource(R.string.cart_headline, brl(s.patrimonio).nbsp()),
+            style = MaterialTheme.typography.headlineSmall.merge(TabularNumbers),
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.height(4.dp))
+        val line = if (s.resultado.signum() < 0) stringResource(R.string.cart_abaixo, brl(s.resultado.negate()).nbsp())
+        else stringResource(R.string.cart_rendeu, brlSigned(s.rendeuNoMes).nbsp())
+        Text(line, style = MaterialTheme.typography.bodyLarge, color = resultColor(if (s.resultado.signum() < 0) s.resultado else s.rendeuNoMes))
+        HorizontalDivider(Modifier.padding(vertical = 12.dp), color = t.border)
+        Pair(
+            Stat(R.string.ind_investido, brl(s.investido)),
+            Stat(R.string.ind_resultado, brlSigned(s.resultado), s.resultadoPct?.let(::formatPctSigned), resultColor(s.resultado)),
+        ).let { (l, r) -> Tiles(listOf(l, r), boxed = false) }
+    }
+}
+
+@Composable
+private fun Indicadores(s: com.kodetech.investimentos.domain.portfolio.PortfolioSummary) {
+    Column {
         Tiles(listOfNotNull(
             Stat(R.string.ind_rendeu_mes, brlSigned(s.rendeuNoMes), s.rendeuNoMesPct?.let(::formatPctSigned), resultColor(s.rendeuNoMes)),
             s.bolsaValor?.let { v -> s.bolsaData?.let { d ->
@@ -121,45 +185,132 @@ fun CarteiraScreen(state: PortfolioState?, modifier: Modifier = Modifier, backup
             Text(stringResource(R.string.estimado_bruto), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
         }
-        EvolutionChart(st)
-        if (s.alocacao.isNotEmpty()) {
-            Text(stringResource(R.string.cart_alocacao), style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 24.dp, bottom = 8.dp).semantics { heading() })
-            val byClass = st.open.groupBy { it.asset.classe }.mapValues { (_, vs) -> vs.fold(BigDecimal.ZERO) { a, v -> a + v.valor } }
-            // by kind of investment: the class shares added up per group, largest first
-            val groups = s.alocacao.groupBy { it.first.group }
-                .map { (g, cs) -> Triple(g, cs.fold(BigDecimal.ZERO) { a, c -> a + c.second }, cs.fold(BigDecimal.ZERO) { a, c -> a + (byClass[c.first] ?: BigDecimal.ZERO) }) }
-                .sortedByDescending { it.second }
-            Text(stringResource(R.string.cart_por_tipo), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
-            val top = groups.first()
-            DonutChart(
-                groups.map { (g, pct, _) -> g.chartColor() to pct.toFloat() / 100f }, // drawing only, never money
-                groups.map { (g, pct, _) -> stringResource(g.label()) + " " + formatPct(pct) }.joinToString(", "),
-                formatPct(top.second), stringResource(top.first.label()),
-                Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp),
-            )
-            groups.forEach { (g, pct, valor) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(g.chartColor()))
-                    Text(stringResource(g.label()), Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
-                    Text(formatPct(pct) + "  " + brl(valor), style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers))
-                }
-            }
-            Text(stringResource(R.string.cart_por_classe), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
-            AllocationBar(s.alocacao)
-            // §11.3: the class list with % and R$ is always beside the bar (no color-only reading)
-            s.alocacao.forEach { (c, pct) ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(c.chartColor()))
-                    Text(stringResource(c.label()), Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
-                    Text(formatPct(pct) + "  " + brl(byClass[c] ?: BigDecimal.ZERO), style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers))
-                }
-            }
-        }
-        Spacer(Modifier.height(80.dp))
     }
 }
 
+private fun PortfolioState.valueByClass() =
+    open.groupBy { it.asset.classe }.mapValues { (_, vs) -> vs.fold(BigDecimal.ZERO) { a, v -> a + v.valor } }
+
+@Composable
+private fun SectionTitle(text: Int) {
+    Text(stringResource(text), style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp).semantics { heading() })
+}
+
+/** By kind of investment: the class shares added up per group, largest first. */
+@Composable
+private fun AlocacaoTipo(st: PortfolioState) {
+    val s = st.summary
+    if (s.alocacao.isEmpty()) return
+    val byClass = st.valueByClass()
+    val groups = s.alocacao.groupBy { it.first.group }
+        .map { (g, cs) -> Triple(g, cs.fold(BigDecimal.ZERO) { a, c -> a + c.second }, cs.fold(BigDecimal.ZERO) { a, c -> a + (byClass[c.first] ?: BigDecimal.ZERO) }) }
+        .sortedByDescending { it.second }
+    Column(Modifier.fillMaxWidth()) {
+        SectionTitle(R.string.cart_alocacao_tipo)
+        val top = groups.first()
+        DonutChart(
+            groups.map { (g, pct, _) -> g.chartColor() to pct.toFloat() / 100f }, // drawing only, never money
+            groups.map { (g, pct, _) -> stringResource(g.label()) + " " + formatPct(pct) }.joinToString(", "),
+            formatPct(top.second), stringResource(top.first.label()),
+            Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp),
+        )
+        groups.forEach { (g, pct, valor) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(12.dp).clip(CircleShape).background(g.chartColor()))
+                Text(stringResource(g.label()), Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                Text(formatPct(pct) + "  " + brl(valor), style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlocacaoClasse(st: PortfolioState) {
+    val s = st.summary
+    if (s.alocacao.isEmpty()) return
+    val byClass = st.valueByClass()
+    Column(Modifier.fillMaxWidth()) {
+        SectionTitle(R.string.cart_alocacao_classe)
+        AllocationBar(s.alocacao)
+        // §11.3: the class list with % and R$ is always beside the bar (no color-only reading)
+        s.alocacao.forEach { (c, pct) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(12.dp).clip(CircleShape).background(c.chartColor()))
+                Text(stringResource(c.label()), Modifier.weight(1f).padding(start = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                Text(formatPct(pct) + "  " + brl(byClass[c] ?: BigDecimal.ZERO), style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers))
+            }
+        }
+    }
+}
+
+/**
+ * The sections as a list to drag up or down by their handle. Each move is saved when the finger lifts;
+ * TalkBack offers "Mover para cima" / "Mover para baixo" on each row.
+ */
+@Composable
+private fun SectionOrganizer(order: List<CarteiraSection>, onOrder: (List<CarteiraSection>) -> Unit) {
+    val t = LocalTokens.current
+    var items by remember(order) { mutableStateOf(order) }
+    var dragging by remember { mutableStateOf<CarteiraSection?>(null) }
+    var offset by remember { mutableFloatStateOf(0f) }
+    val rowHeight = 64.dp
+    val gap = 8.dp
+    val step = with(LocalDensity.current) { (rowHeight + gap).toPx() }
+    val up = stringResource(R.string.org_subir)
+    val down = stringResource(R.string.org_descer)
+    fun move(from: Int, to: Int) {
+        if (to !in items.indices || to == from) return
+        items = items.toMutableList().apply { add(to, removeAt(from)) }
+    }
+    Text(stringResource(R.string.org_dica), style = MaterialTheme.typography.bodyMedium, color = t.text2, modifier = Modifier.padding(bottom = 12.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+        items.forEach { section ->
+            key(section) {
+                val lifted = dragging == section
+                val elevation by animateDpAsState(if (lifted) 8.dp else 0.dp, label = "lift")
+                Row(
+                    Modifier.fillMaxWidth().height(rowHeight)
+                        .zIndex(if (lifted) 1f else 0f)
+                        .graphicsLayer { translationY = if (lifted) offset else 0f }
+                        .shadow(elevation, RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (lifted) t.surface else t.surface2)
+                        .border(1.dp, t.border, RoundedCornerShape(12.dp))
+                        .pointerInput(section) {
+                            detectDragGestures(
+                                onDragStart = { dragging = section; offset = 0f },
+                                onDragEnd = { dragging = null; offset = 0f; onOrder(items) },
+                                onDragCancel = { dragging = null; offset = 0f; onOrder(items) },
+                            ) { change, amount ->
+                                change.consume()
+                                offset += amount.y
+                                val from = items.indexOf(section)
+                                val to = (from + (offset / step).roundToInt()).coerceIn(0, items.lastIndex)
+                                if (to != from) { move(from, to); offset -= (to - from) * step }
+                            }
+                        }
+                        .semantics(mergeDescendants = true) {
+                            customActions = listOf(
+                                CustomAccessibilityAction(up) { val i = items.indexOf(section); move(i, i - 1); onOrder(items); true },
+                                CustomAccessibilityAction(down) { val i = items.indexOf(section); move(i, i + 1); onOrder(items); true },
+                            )
+                        }
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(painterResource(R.drawable.ic_grip_vertical), contentDescription = null, tint = t.text2)
+                    Text(stringResource(section.title), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    }
+    if (items != CarteiraSection.entries) {
+        androidx.compose.material3.TextButton(onClick = { items = CarteiraSection.entries; onOrder(items) }, Modifier.padding(top = 8.dp)) {
+            Text(stringResource(R.string.org_padrao))
+        }
+    }
+}
 
 @Composable
 private fun AllocationBar(parts: List<Pair<AssetClass, BigDecimal>>) {

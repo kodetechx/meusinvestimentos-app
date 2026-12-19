@@ -85,7 +85,7 @@ class P8WidgetTest {
         assertTrue(snap.linha.size >= 2)
         assertNotNull(com.kodetech.investimentos.widget.WidgetUpdater.line(ctx, snap.linha, 0xFF2A7DE1.toInt()))
         val parent = android.widget.FrameLayout(ctx)
-        val sizes = listOf(Triple(WidgetSize.SMALL, "pequeno", 160 to 90), Triple(WidgetSize.MEDIUM, "medio", 320 to 170), Triple(WidgetSize.LARGE, "grande", 320 to 230))
+        val sizes = listOf(Triple(WidgetSize.SMALL, "pequeno", 160 to 90), Triple(WidgetSize.MEDIUM, "medio", 320 to 170), Triple(WidgetSize.LARGE, "grande", 320 to 230), Triple(WidgetSize.ALLOCATION, "alocacao", 320 to 170))
         sizes.forEach { (size, name, wh) ->
             listOf(com.kodetech.investimentos.data.ThemeMode.CLARO to "claro", com.kodetech.investimentos.data.ThemeMode.ESCURO to "escuro").forEach { (theme, t) ->
                 val v = com.kodetech.investimentos.widget.WidgetUpdater.views(ctx, snap, theme, size).apply(ctx, parent)

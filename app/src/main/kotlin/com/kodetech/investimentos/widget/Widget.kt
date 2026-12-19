@@ -26,6 +26,10 @@ import com.kodetech.investimentos.domain.portfolio.EvolutionRange
 import com.kodetech.investimentos.domain.portfolio.evolution
 import com.kodetech.investimentos.ui.carteira.PortfolioState
 import com.kodetech.investimentos.ui.common.br
+import com.kodetech.investimentos.ui.label
+import com.kodetech.investimentos.ui.charts.color
+import com.kodetech.investimentos.domain.assets.AssetGroup
+import com.kodetech.investimentos.domain.assets.group
 import com.kodetech.investimentos.ui.theme.DarkTokens
 import com.kodetech.investimentos.ui.theme.LightTokens
 import kotlinx.coroutines.launch
@@ -54,6 +58,8 @@ data class WidgetSnapshot(
     val proventosMes: BigDecimal = BigDecimal.ZERO,
     /** Patrimônio over the last month, as Carteira's 1M chart; drawn as a line, never as amounts. */
     val linha: List<BigDecimal> = emptyList(),
+    /** Share of patrimônio per kind of investment, in %, largest first (the allocation widget). */
+    val grupos: List<Pair<AssetGroup, BigDecimal>> = emptyList(),
     val today: LocalDate = LocalDate.now(),
 ) {
     companion object {
@@ -63,8 +69,10 @@ data class WidgetSnapshot(
             val tickers = st.open.filter { it.session != null }.sortedByDescending { it.valor }.take(4)
                 .map { it.asset.codigo to it.session!!.pct }
             val linha = st.valuator.evolution(st.valuations.map { it.asset }, st.entriesByAsset, EvolutionRange.M1, st.today).map { it.patrimonio }
+            val grupos = sum.alocacao.groupBy { it.first.group }
+                .map { (g, cs) -> g to cs.fold(BigDecimal.ZERO) { a, c -> a + c.second } }.sortedByDescending { it.second }
             return WidgetSnapshot(sum.patrimonio, sum.bolsaValor, sum.bolsaPct, sum.bolsaData, tickers, s.discreet || !s.widgetValues,
-                sum.resultado, sum.resultadoPct, sum.rendeuNoMes, sum.rendeuNoMesPct, sum.proventosMes, linha, st.today)
+                sum.resultado, sum.resultadoPct, sum.rendeuNoMes, sum.rendeuNoMesPct, sum.proventosMes, linha, grupos, st.today)
         }
     }
 }
@@ -84,6 +92,9 @@ data class WidgetLines(
     /** Header: the date of the data, the last session when there is one. */
     val data: String,
     val tickers: List<Pair<String, String>>,
+    /** Allocation widget: the all-time result in %, and the three largest kinds ("Renda fixa 36% · …"). */
+    val resultadoPct: String = "",
+    val legenda: String = "",
 ) {
     fun all(): String = (listOfNotNull(patrimonio, patrimonioCurto, resultado, mes, bolsa, proventos, mesCurto, data) +
         tickers.flatMap { listOf(it.first, it.second) }).joinToString("\n")
@@ -108,12 +119,15 @@ data class WidgetLines(
                 mesCurto = ctx.getString(R.string.wid_mes_curto, mes),
                 data = ctx.getString(R.string.wid_dados, (s.bolsaData ?: s.today).br().substring(0, 5)),
                 tickers = s.tickers.map { (t, p) -> t to formatPctSigned(p) },
+                resultadoPct = s.resultadoPct?.let(::formatPctSigned).orEmpty(),
+                legenda = s.grupos.take(3).joinToString(" · ") { (g, p) -> ctx.getString(g.label()) + " " + p.setScale(0, RoundingMode.HALF_UP).toPlainString() + "%" },
             )
         }
     }
 }
 
-enum class WidgetSize { SMALL, MEDIUM, LARGE }
+/** SMALL, MEDIUM and LARGE: summary with the 30-day line. ALLOCATION (4×2): patrimônio, the allocation bar and the day's biggest positions. */
+enum class WidgetSize { SMALL, MEDIUM, LARGE, ALLOCATION }
 
 /** Pushes the current snapshot to every placed widget. */
 object WidgetUpdater {
@@ -121,6 +135,7 @@ object WidgetUpdater {
         SmallWidget::class.java to WidgetSize.SMALL,
         MediumWidget::class.java to WidgetSize.MEDIUM,
         LargeWidget::class.java to WidgetSize.LARGE,
+        AllocationWidget::class.java to WidgetSize.ALLOCATION,
     )
 
     fun ids(ctx: Context): Map<Class<out PortfolioWidgetBase>, IntArray> {
@@ -160,6 +175,31 @@ object WidgetUpdater {
         return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { Canvas(it).drawPath(path, paint) }
     }
 
+    /**
+     * The allocation bar as a bitmap: RemoteViews cannot set a view's weight at run time, so the widths cannot be
+     * views. Drawn at 300×10 dp and stretched to the widget's width (fitXY); a 2 dp gap of the widget color splits the parts.
+     */
+    internal fun bar(ctx: Context, parts: List<Pair<Int, Float>>, gap: Int): Bitmap? {
+        val total = parts.sumOf { it.second.toDouble() }.toFloat()
+        if (parts.isEmpty() || total <= 0f) return null
+        val dp = ctx.resources.displayMetrics.density
+        val w = (300 * dp).toInt()
+        val h = (10 * dp).toInt()
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.clipPath(Path().apply { addRoundRect(0f, 0f, w.toFloat(), h.toFloat(), h / 2f, h / 2f, Path.Direction.CW) })
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        var x = 0f
+        parts.forEachIndexed { i, (color, share) ->
+            val pw = share / total * w
+            paint.color = color
+            c.drawRect(x, 0f, x + pw, h.toFloat(), paint)
+            x += pw
+            if (i < parts.lastIndex) { paint.color = gap; c.drawRect(x - dp, 0f, x + dp, h.toFloat(), paint) }
+        }
+        return bmp
+    }
+
     internal fun views(ctx: Context, snap: WidgetSnapshot?, theme: ThemeMode, size: WidgetSize): RemoteViews {
         val dark = when (theme) {
             ThemeMode.ESCURO -> true
@@ -179,14 +219,16 @@ object WidgetUpdater {
         fun put(id: Int, s: String, color: Int) { v.setTextViewText(id, s); v.setTextColor(id, color) }
         fun signColor(x: BigDecimal?) = (if (x == null || x.signum() == 0) t.text2 else if (x.signum() < 0) t.down else t.up).toArgb()
         val small = size == WidgetSize.SMALL
-        val large = size == WidgetSize.LARGE
+        val alloc = size == WidgetSize.ALLOCATION
+        // the summary sizes show the header, the result line, the 30-day line and the chips
+        val summary = !small && !alloc
         listOf(R.id.w_title to text, R.id.w_date to text2, R.id.w_label to text2).forEach { (id, c) -> v.setTextColor(id, c) }
-        visible(R.id.w_head, !small)
+        visible(R.id.w_head, summary)
         visible(R.id.w_label, small)
         if (snap == null) {
             put(R.id.w_value, "", text)
             put(R.id.w_resultado, ctx.getString(R.string.wid_vazio), text2)
-            listOf(R.id.w_spark, R.id.w_chips, R.id.w_div, R.id.w_ticks1, R.id.w_ticks2).forEach { visible(it, false) }
+            listOf(R.id.w_vpct, R.id.w_spark, R.id.w_chips, R.id.w_bar, R.id.w_legend, R.id.w_div, R.id.w_ticks1, R.id.w_ticks2).forEach { visible(it, false) }
             v.setTextViewText(R.id.w_date, "")
             return v
         }
@@ -195,15 +237,28 @@ object WidgetUpdater {
         put(R.id.w_value, if (small) l.patrimonioCurto else l.patrimonio, text)
         // the small size trades the all-time result for the month, which moves day to day
         if (small) put(R.id.w_resultado, l.mesCurto, signColor(snap.mes)) else put(R.id.w_resultado, l.resultado, signColor(snap.resultado))
+        visible(R.id.w_resultado, !alloc)
+        // the allocation widget keeps the result short, beside patrimônio
+        visible(R.id.w_vpct, alloc && l.resultadoPct.isNotEmpty())
+        put(R.id.w_vpct, l.resultadoPct, signColor(snap.resultado))
 
-        val bmp = if (small) null else line(ctx, snap.linha, t.chart1.toArgb())
+        val barBmp = if (alloc) bar(ctx, snap.grupos.map { (g, p) -> g.color(t).toArgb() to p.toFloat() }, t.surface.toArgb()) else null
+        visible(R.id.w_bar, barBmp != null)
+        visible(R.id.w_legend, barBmp != null)
+        if (barBmp != null) {
+            v.setImageViewBitmap(R.id.w_bar, barBmp)
+            v.setContentDescription(R.id.w_bar, l.legenda)
+            put(R.id.w_legend, l.legenda, text2)
+        }
+
+        val bmp = if (!summary) null else line(ctx, snap.linha, t.chart1.toArgb())
         visible(R.id.w_spark, bmp != null)
         if (bmp != null) {
             v.setImageViewBitmap(R.id.w_spark, bmp)
             v.setContentDescription(R.id.w_spark, ctx.getString(R.string.wid_linha))
         }
 
-        visible(R.id.w_chips, !small)
+        visible(R.id.w_chips, summary)
         val chips = listOf(
             Triple(R.id.w_c1, R.string.wid_mes, l.mes to signColor(snap.mes)),
             Triple(R.id.w_c2, R.string.wid_bolsa_curto, (l.bolsa ?: "—") to signColor(snap.bolsaValor)),
@@ -217,7 +272,7 @@ object WidgetUpdater {
             v.setInt(bgs[i], "setColorFilter", t.surface2.toArgb())
         }
 
-        val ticks = large && l.tickers.isNotEmpty()
+        val ticks = (size == WidgetSize.LARGE || alloc) && l.tickers.isNotEmpty()
         visible(R.id.w_div, ticks)
         v.setInt(R.id.w_div, "setBackgroundColor", t.border.toArgb())
         visible(R.id.w_ticks1, ticks)
@@ -251,3 +306,4 @@ abstract class PortfolioWidgetBase : AppWidgetProvider() {
 class SmallWidget : PortfolioWidgetBase()
 class MediumWidget : PortfolioWidgetBase()
 class LargeWidget : PortfolioWidgetBase()
+class AllocationWidget : PortfolioWidgetBase()

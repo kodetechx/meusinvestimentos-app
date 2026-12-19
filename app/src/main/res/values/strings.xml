@@ -212,8 +212,16 @@
     <string name="ind_proventos_12m">Proventos em 12 meses</string>
     <string name="ind_bolsa">Bolsa no último pregão (%1$s)</string>
     <string name="cart_alocacao">Alocação</string>
-    <string name="cart_por_tipo">Por tipo de investimento</string>
-    <string name="cart_por_classe">Por classe</string>
+    <string name="cart_alocacao_tipo">Alocação por tipo de investimento</string>
+    <string name="cart_alocacao_classe">Alocação por classe</string>
+    <string name="secao_resumo">Resumo</string>
+    <string name="secao_indicadores">Indicadores do mês</string>
+    <string name="org_editar">Organizar a Carteira</string>
+    <string name="org_concluir">Concluir a organização</string>
+    <string name="org_dica">Arraste cada seção para cima ou para baixo. A Carteira fica nessa ordem.</string>
+    <string name="org_subir">Mover para cima</string>
+    <string name="org_descer">Mover para baixo</string>
+    <string name="org_padrao">Voltar à ordem padrão</string>
     <string name="grupo_renda_fixa">Renda fixa</string>
     <string name="grupo_renda_variavel">Renda variável</string>
     <string name="grupo_internacional">Internacional</string>
@@ -449,6 +457,8 @@
     <string name="wid_pequeno">Patrimônio</string>
     <string name="wid_medio">Patrimônio e resumo</string>
     <string name="wid_grande">Patrimônio, resumo e ativos</string>
+    <string name="wid_alocacao">Alocação e bolsa</string>
+    <string name="wid_alocacao_desc">Patrimônio, alocação por tipo e ativos</string>
     <string name="wid_oculto">R$ •••••</string>
     <string name="aj_widget_valores">Mostrar valores no widget</string>
     <string name="aj_widget_valores_desc">Desligado, o widget mostra só os percentuais. O app continua mostrando os valores.</string>

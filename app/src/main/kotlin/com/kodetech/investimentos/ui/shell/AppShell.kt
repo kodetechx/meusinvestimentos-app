@@ -74,6 +74,7 @@ import com.kodetech.investimentos.ui.rendimentos.YieldsScreen
 import com.kodetech.investimentos.ui.rendimentos.YieldsViewModel
 import com.kodetech.investimentos.ui.ativos.AssetsScreen
 import com.kodetech.investimentos.ui.carteira.CarteiraScreen
+import com.kodetech.investimentos.ui.carteira.carteiraOrder
 import com.kodetech.investimentos.ui.carteira.PortfolioViewModel
 import com.kodetech.investimentos.domain.entries.EntryType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -235,6 +236,10 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
         null -> {}
     }
 
+    // the lápis on Carteira: its sections become a list to drag; leaving the tab locks it again
+    var organizing by rememberSaveable { mutableStateOf(false) }
+    if (tab != Tab.CARTEIRA) organizing = false
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -242,6 +247,12 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
                 actions = {
                     // INV-BR-57: hides every amount until tapped again; persisted
                     val scope = rememberCoroutineScope()
+                    if (tab == Tab.CARTEIRA && portfolio?.open?.isNotEmpty() == true) IconButton(onClick = { organizing = !organizing }) {
+                        Icon(
+                            painterResource(if (organizing) R.drawable.ic_check else R.drawable.ic_pencil),
+                            contentDescription = stringResource(if (organizing) R.string.org_concluir else R.string.org_editar),
+                        )
+                    }
                     IconButton(onClick = { scope.launch { app.settings.setDiscreet(!settings.discreet) } }) {
                         Icon(
                             painterResource(if (settings.discreet) R.drawable.ic_eye_off else R.drawable.ic_eye),
@@ -267,7 +278,7 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
             }
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { overlay = Overlay.EntryForm(null) }) {
+            if (!organizing) FloatingActionButton(onClick = { overlay = Overlay.EntryForm(null) }) {
                 Icon(painterResource(R.drawable.ic_plus), contentDescription = stringResource(R.string.novo_lancamento))
             }
         },
@@ -300,7 +311,10 @@ fun AppShell(app: InvestimentosApp, settings: Settings, startAt: StartAt, onStar
                 val scope = rememberCoroutineScope()
                 CarteiraScreen(portfolio, Modifier, due,
                     onBackup = { overlay = Overlay.Exportar },
-                    onLater = { scope.launch { app.settings.setBackupReminderMonth(ym) } })
+                    onLater = { scope.launch { app.settings.setBackupReminderMonth(ym) } },
+                    order = carteiraOrder(settings.carteiraOrder),
+                    organizing = organizing,
+                    onOrder = { o -> scope.launch { app.settings.setCarteiraOrder(o.map { it.name }) } })
             }
             Tab.ATIVOS -> AssetsScreen(portfolio, app.calendar, onOpen = { overlay = Overlay.AssetDetail(it) }, Modifier)
             Tab.RENDIMENTOS -> {

@@ -66,10 +66,16 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical">
-                <TextView
-                    android:id="@+id/w_value"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/w_value"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:fontFamily="@font/inter"
                     android:fontFeatureSettings="tnum"
                     android:maxLines="1"
@@ -78,6 +84,18 @@
                     android:autoSizeMaxTextSize="24sp"
                     android:textSize="24sp"
                     android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/w_vpct"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/inter"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+                </LinearLayout>
                 <TextView
                     android:id="@+id/w_resultado"
                     android:layout_width="match_parent"
@@ -222,6 +240,24 @@
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/w_bar"
+            android:layout_width="match_parent"
+            android:layout_height="10dp"
+            android:layout_marginTop="8dp"
+            android:scaleType="fitXY"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/w_legend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/inter"
+            android:maxLines="1"
+            android:textSize="12sp"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/w_div"

@@ -53,6 +53,10 @@ import com.kodetech.investimentos.ui.theme.LocalTokens
 import com.kodetech.investimentos.ui.theme.TabularNumbers
 import java.math.BigDecimal
 
+/** The point of a line chart under a tap at [x]: points spread from [gutter] (the axis labels) to [width]. */
+internal fun lineTapIndex(x: Float, width: Float, gutter: Float, n: Int): Int =
+    if (n <= 1) 0 else Math.round((x - gutter) / (width - gutter) * (n - 1)).coerceIn(0, n - 1)
+
 /** §11.3: the color follows the class, never its rank. */
 @Composable
 fun AssetClass.chartColor(): Color = LocalTokens.current.let { t ->
@@ -151,8 +155,12 @@ fun LineChart(
     val gutterDp = with(androidx.compose.ui.platform.LocalDensity.current) {
         measured.maxOfOrNull { it?.size?.width ?: 0 }?.takeIf { it > 0 }?.toDp()?.plus(8.dp) ?: 0.dp
     }
-    Canvas(Modifier.fillMaxWidth().height(height.dp).padding(vertical = 8.dp).pointerInput(n) {
-        detectTapGestures { o -> (if (n == 1) 0 else ((o.x / size.width) * (n - 1)).let { Math.round(it) }.coerceIn(0, n - 1)).let { selected = if (selected == it) null else it } }
+    Canvas(Modifier.fillMaxWidth().height(height.dp).padding(vertical = 8.dp).pointerInput(n, gutterDp) {
+        // the points sit right of the axis labels, so the tap is measured from there
+        detectTapGestures { o ->
+            val i = lineTapIndex(o.x, size.width.toFloat(), gutterDp.toPx(), n)
+            selected = if (selected == i) null else i
+        }
     }) {
         val gutter = gutterDp.toPx()
         val half = (measured.maxOfOrNull { it?.size?.height ?: 0 } ?: 0) / 2f
@@ -275,7 +283,10 @@ fun BarChart(bars: List<Bar>, tooltip: (Int) -> String, signed: Boolean, height:
 
 /** §11.3: the color follows the kind of investment, like the class colors. */
 @Composable
-fun com.kodetech.investimentos.domain.assets.AssetGroup.chartColor(): Color = LocalTokens.current.let { t ->
+fun com.kodetech.investimentos.domain.assets.AssetGroup.chartColor(): Color = color(LocalTokens.current)
+
+/** The same colors outside Compose (the widget). */
+fun com.kodetech.investimentos.domain.assets.AssetGroup.color(t: com.kodetech.investimentos.ui.theme.TokenColors): Color =
     when (this) {
         com.kodetech.investimentos.domain.assets.AssetGroup.RENDA_FIXA -> t.chart3
         com.kodetech.investimentos.domain.assets.AssetGroup.RENDA_VARIAVEL -> t.chart1
@@ -284,7 +295,6 @@ fun com.kodetech.investimentos.domain.assets.AssetGroup.chartColor(): Color = Lo
         com.kodetech.investimentos.domain.assets.AssetGroup.CRIPTO -> t.chart8
         com.kodetech.investimentos.domain.assets.AssetGroup.OUTROS -> t.chartOther
     }
-}
 
 /**
  * A ring split by [parts] (color, share 0..1), with [center] and [centerSub] in the hole. The legend with % and R$

@@ -3,6 +3,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/wid_grande"
     android:initialLayout="@layout/widget"
+    android:previewImage="@drawable/widget_preview_grande"
     android:minWidth="250dp"
     android:minHeight="180dp"
     android:targetCellWidth="4"
